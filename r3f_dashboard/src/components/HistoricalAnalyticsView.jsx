@@ -54,6 +54,8 @@ export function HistoricalAnalyticsView({
   setReplayIndex,
   isPlaying,
   setIsPlaying,
+  playbackSpeed = 1,
+  setPlaybackSpeed,
   selectedDate,
   setSelectedDate,
   loadDayFromSupabase,
@@ -99,10 +101,24 @@ export function HistoricalAnalyticsView({
           </label>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: 1, minWidth: '280px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: 1, minWidth: '280px', flexWrap: 'wrap' }}>
           <button className="btn" onClick={() => setIsPlaying(!isPlaying)}>
             {isPlaying ? '⏸ PAUSE' : '▶ PLAY REPLAY'}
           </button>
+          {setPlaybackSpeed && (
+            <div style={{ display: 'flex', gap: '2px', background: '#090d16', padding: '2px', borderRadius: '6px', border: '1px solid #334155' }}>
+              {[1, 5, 10, 100, 1000].map((sp) => (
+                <button
+                  key={sp}
+                  className={`btn ${playbackSpeed === sp ? 'active' : ''}`}
+                  style={{ padding: '2px 6px', fontSize: '9.5px', borderRadius: '4px' }}
+                  onClick={() => setPlaybackSpeed(sp)}
+                >
+                  {sp}x
+                </button>
+              ))}
+            </div>
+          )}
           <input
             type="range"
             min={0}

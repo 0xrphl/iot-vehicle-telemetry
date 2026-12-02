@@ -1,28 +1,55 @@
+<p align="center">
+  <img src="images/logo_utp.png" alt="UTP" height="64" />
+  &nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="images/logo_crt.png" alt="Colombia Racing Team CRT" height="68" />
+</p>
+
 # 🏎️ Telemetría IoT SOTA para Delta-Kart Eléctrico y Dashboard 3D React Three Fiber
 
-🌐 [English](README.md)
+🌐 [English](README.md) · 🚀 [**Dashboard 3D en Vivo**](https://0xraphael.com/college/iot-vehicle-telemetry/) · 💻 [**Repositorio GitHub**](https://github.com/0xrphl/iot-vehicle-telemetry)
 
-Sistema de telemetría IoT de alta frecuencia para un solo vehículo (Delta-Kart Eléctrico), modelo 3D paramétrico del chasis tubular de 30mm, mapa GPS oscuro Leaflet con superposición 3D en tiempo real, registro de caja negra con reloj TCXO DS3231 y sincronización adaptativa 4G LTE / Wi-Fi hacia Supabase para la placa **LilyGO T-SIM7672G V1.1 (ESP32-S3-WROOM-1 MCN16R8)**.
+Sistema integral de telemetría IoT para vehículo eléctrico (Delta-Kart), modelo 3D paramétrico en React Three Fiber, mapa GPS oscuro Leaflet (Zoom 13–22) con reproducción progresiva (`1x`–`1000x`), descomposición 3D de gravedad de Rodrigues para el IMU BMI160, 2 nodos inalámbricos ESP-NOW en ESP32 DevKit V1, dashboard editable en Power BI (`.pbip`) y sincronización adaptativa 4G LTE / Wi-Fi hacia Supabase para la placa **LilyGO T-SIM7672G V1.1** — **Universidad Tecnológica de Pereira (UTP) × Colombia Racing Team (CRT)**.
 
-[![Versión](https://img.shields.io/badge/versión-2.2.0-blue.svg)]()
+[![Versión](https://img.shields.io/badge/versión-3.0.0-blue.svg)]()
 [![Ubicación](https://img.shields.io/badge/ubicación-UTP%20Pereira%2C%20Colombia-orange.svg)]()
-[![Demo en Vivo](https://img.shields.io/badge/▶_Demo_en_Vivo-Dashboard_3D_R3F-00c853.svg)](https://0xraphael.com/college/iot-vehicle-telemetry)
-[![Hardware](https://img.shields.io/badge/MCU-LilyGO_T--SIM7672G_ESP32--S3-7c4dff.svg)](https://github.com/0xrphl/iot-vehicle-telemetry)
+[![Demo en Vivo](https://img.shields.io/badge/▶_Demo_en_Vivo-0xraphael.com%2Fcollege%2Fiot--vehicle--telemetry-00c853.svg)](https://0xraphael.com/college/iot-vehicle-telemetry/)
+[![GitHub](https://img.shields.io/badge/GitHub-0xrphl%2Fiot--vehicle--telemetry-181717.svg?logo=github)](https://github.com/0xrphl/iot-vehicle-telemetry)
 
 ---
 
-## 1. Arquitectura de Hardware e Instrumentación (Un Solo Vehículo)
+## 📊 Galería del Dashboard 3D React Three Fiber en Producción
 
-- **Microcontrolador Maestro**: **LilyGO T-SIM7672G V1.1** (`ESP32-S3-WROOM-1 MCN16R8`, Dual-Core 240MHz, `16MB Flash`, `8MB OPI PSRAM`).
-- **Módem 4G LTE y Multi-GNSS**: **SIM7670G / SIM7672G** 4G LTE Cat-1 + Multi-Constelación GNSS (`GPS + GLONASS + Galileo + BeiDou`) con antena cerámica activa 28dBi polarizada a 3.3V (`AT+CGSETV=4,1`) y pin `RESET` (`GPIO 17` en `HIGH`).
-- **Wi-Fi Dual Inteligente + Hotspot Local Concurrente (`WIFI_AP_STA`)**: Auto-escanea Wi-Fi primario y respaldo universitario (`utp` / `UTP`, credenciales en `secrets.h` ignorado por Git) hacia Supabase + NTP atómico, mientras emite simultáneamente **`Kart-Cal-Lab`** (`12345678`) en **`http://192.168.4.1/`** (Cubo 3D a 30 Hz + gráfica en tiempo real Temp/HR + laboratorio de calibración `/cal` sin dependencias CDN).
-- **Bus 0 (`Wire`, 400 kHz) — IMU 6-DOF**: **Bosch BMI160** (`SDA: GPIO 1`, `SCL: GPIO 2`, `0x68`) a **30 Hz** con calibración estacionaria de bias y nivel 1g.
-- **Bus 1 (`Wire1`, 100 kHz) — Reloj RTC y EEPROM**: **Maxim DS3231SN TCXO** (`0x68`, verificación genuina BCD + ajuste de cristal `Reg 0x10`) + **EEPROM AT24C32** (`0x57`) en `SDA: GPIO 42`, `SCL: GPIO 41`.
-- **Bus 2 (Open-Drain I2C Dedicado, 100 kHz) — Ambiente**: **Sensirion SHT31-DIS Rojo de 4 Pines** (`SDA: GPIO 40`, `SCL: GPIO 39`, `0x44` + doble CRC-8 `0x31`) a **2 Hz** con calibración NVS, punto de rocío Magnus-Tetens, VPD y BIST de calefactor.
-- **Bus 3 (Open-Drain I2C Dedicado, 100 kHz) — Monitor de Batería de Tracción 48V DC**: Texas Instruments **INA226 (16 bits) / INA228 (20 bits 85V)** (`SDA: GPIO 6`, `SCL: GPIO 7`, `VCC: 3V3`, `GND: GND`, `0x40`) a **20 Hz** midiendo tensión del banco de 48V (`V`), shunt (`mV`), corriente (`A`), potencia (`W`) y energía acumulada (`Wh` / `Ah`).
-- **Bus 4 (Maxim 1-Wire) — Sondas Térmicas**: Sonda impermeable M12 **DS18B20** en **`GPIO 15`** (+ pull-up obligatoria de **`4.7 kΩ`** a `3V3`; auto-escanea pines libres `IO15, 16, 8`; evita `IO46`) soportando 1–2 sondas (`ds18_ctrl_c` Controlador y `ds18_motor_c` Motor) a 11 bits (`0.125°C`, `385ms` no bloqueante + CRC-8).
-- **Energía y Caja Negra MicroSD 32 GB**: Batería **18650** (`GPIO 4` ADC en `V` y `mV` reales, sin %) + **MicroSD 32 GB** (`CS:13, MOSI:14, SCK:21, MISO:47`) preservando todos los CSVs en `/logs/` (5 Hz) y `/calibration/`.
-- **Base de Datos en la Nube**: **Supabase PostgreSQL** (`kart_sessions`, `kart_telemetry`, `v_kart_live`) con auto-negociación de columnas y anillo `<500 MB`.
+| 1. Estudio 3D + Mapa UTP + Logos 3D Rotatorios | 2. Replay (`1x–1000x`) y Gráficas Multicanal | 3. Pista GPS Completa (Zoom 13–22) + Kart 3D |
+| :---: | :---: | :---: |
+| ![Estudio 3D + Mapa](images/3d%20three%20js%20and%20leaflet%20dashboard%20demo%20screenshot.png) | ![Replay y Gráficas](images/3d%20three%20js%20and%20leaflet%20dashboard%20demo%20screenshot%202d%20tilt%20screenshot.png) | ![Pista GPS Completa](images/dashboard_view3_gps_track.jpg) |
+
+- **Aplicación Web en Vivo**: [https://0xraphael.com/college/iot-vehicle-telemetry/](https://0xraphael.com/college/iot-vehicle-telemetry/)
+- **Código Fuente GitHub**: [https://github.com/0xrphl/iot-vehicle-telemetry](https://github.com/0xrphl/iot-vehicle-telemetry)
+- **Dashboard Power BI Editable (`.pbip`)**: [`power_bi_dashboard/Kart_Telemetry_Dashboard.pbip`](power_bi_dashboard/README.md) (4 páginas oscuras con fuentes blancas, logos UTP × CRT y 17 medidas DAX)
+- **Documentación Científica y Reportes**:
+  - [`docs/DOCUMENTO_TECNICO_TELEMETRIA_IOT_DELTA_KART_UTP_CRT.docx`](docs/DOCUMENTO_TECNICO_TELEMETRIA_IOT_DELTA_KART_UTP_CRT.docx) — Documento Técnico Completo en Word (`.docx`) con bibliografía, costos, impresión 3D y calibraciones
+  - [`docs/REPORTE_CALIBRACION_Y_AUDITORIA_TELEMETRIA.html`](docs/REPORTE_CALIBRACION_Y_AUDITORIA_TELEMETRIA.html) — Reporte HTML Interactivo de Calibración y Auditoría de Telemetría
+  - [`docs/TELEMETRY_STORAGE_AND_IMU_GRAVITY_ANALYSIS.md`](docs/TELEMETRY_STORAGE_AND_IMU_GRAVITY_ANALYSIS.md) — Análisis de Tasas de Almacenamiento y Descomposición 3D de Gravedad BMI160
+
+---
+
+## 1. Arquitectura de Hardware, Red ESP-NOW (2 Nodos) y Calibraciones
+
+- **Gateway Maestro**: LilyGO T-SIM7672G V1.1 (`ESP32-S3-WROOM-1 MCN16R8`, MAC STA **`28:84:85:38:CB:C4`**, Canal Wi-Fi `1`).
+- **2 Nodos Remotos ESP-NOW en ESP32 DevKit V1** (sketches aislados en [`main/espnow_remote_nodes/`](main/espnow_remote_nodes/README.md) — NO se flashean en `main/main.ino`):
+  - **Nodo 1 (Corriente / Amperaje)**: ESP32 DevKit V1 + **ACS758** (`OU1 -> GPIO 34`, `IP+/IP-` en serie con carga 48V, 4 Hz).
+  - **Nodo 2 (Velocidad Lineal y Angular $\dot{\theta}$)**: ESP32 DevKit V1 (MAC pre-vinculada **`B8:BB:11:58:B6:48`**) + Sensor Hall magnético (`DO -> GPIO 27`, $D = 0.80\,\text{m}$, 1 Hz; correlación $r = 0.810$ frente a GNSS).
+- **Buses Cableados Calibrados**:
+  - **Bus 0 (`Wire`, IO1/IO2)**: **Bosch BMI160** 6-DOF a 30 Hz + matriz de rotación 3D de Rodrigues ($R_{\text{mount}}$) + bloqueo de rumbo (`yaw`) por vector velocidad GPS.
+  - **Bus 1 (`Wire1`, IO42/IO41)**: **DS3231SN TCXO RTC** (`0x68`) + **AT24C32 EEPROM** (`0x57`).
+  - **Bus 2 (I2C Open-Drain, IO40/IO39)**: **Sensirion SHT31-DIS Rojo 4 Pines** (`0x44`) con offset calibrado en banco de **`-1.5000 °C`** (`SHT31_DEFAULT_TEMP_OFFSET_C`), punto de rocío Magnus-Tetens y VPD.
+  - **Bus 3 (I2C Open-Drain, IO6/IO7)**: **TI INA228 (20 bits 85V) / INA226** 48V DC (`V_corr = 0.9956008335 · V_ina + 0.4829914332 V`, RMSE `4.28 mV`).
+  - **Bus 4 (1-Wire, IO15 + 4.7 kΩ)**: Sondas impermeables M12 **DS18B20** para controlador y motor (11 bits, CRC-8).
+  - **Caja Negra MicroSD 32 GB y Supabase**: Encabezados CSV de 40 columnas garantizados (`main/sensors/sd_logger.h`, ~3.45 Hz) + sincronización adaptativa 4 s activo / 30 s reposo (`lat = 0.0` hasta fijación GNSS real).
+
+### Diseño Mecánico e Impresión 3D en PETG (100% Infill — SolidWorks 2025 + ElegooSlicer)
+- **Abrazadera Axial para Tubo 38.4 mm y Caja Estanca (`sujecion_axial_d38_4`)**: Evolución iterativa `V1 → V2 → V3 → V4 → V4.5 (tapas)` en SolidWorks 2025 (capa `0.2 mm`, relleno `100%` en PETG, tornillería M5 y 4 bandejas de tapas).
+- **Sub-ensambles Impresos en 3D Adicionales**: Soporte para sensor magnético Hall de velocidad (`Magnetico` / `Sujeción sensor de velocidad`) y carcasa del panel de distribución de potencia 462D (`panel de distribución`).
 
 ---
 

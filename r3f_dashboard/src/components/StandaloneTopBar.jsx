@@ -30,6 +30,16 @@ export function StandaloneTopBar({ lang, onChangeLang }) {
         </div>
 
         <div className="standalone-actions">
+          <a
+            href="https://github.com/0xrphl/iot-vehicle-telemetry"
+            target="_blank"
+            rel="noreferrer"
+            className="standalone-docs-btn"
+            style={{ textDecoration: 'none', background: 'rgba(56,189,248,0.14)', borderColor: 'rgba(56,189,248,0.45)', color: '#38bdf8' }}
+          >
+            ⭐ GitHub Repo ↗
+          </a>
+
           <button onClick={() => setShowDocs((v) => !v)} className="standalone-docs-btn">
             {lang === 'es' ? '📄 Datasheets y Circuito ⬇' : '📄 Datasheets & Circuit ⬇'}
           </button>

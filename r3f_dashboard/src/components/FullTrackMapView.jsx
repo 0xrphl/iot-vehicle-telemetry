@@ -14,6 +14,8 @@ export function FullTrackMapView({
   setReplayIndex,
   isPlaying = false,
   setIsPlaying,
+  playbackSpeed = 1,
+  setPlaybackSpeed,
   selectedDate = '2026-12-02',
   loadDayFromSupabase,
   loadTodayBundledCsv
@@ -208,6 +210,20 @@ export function FullTrackMapView({
           <button className="btn active" style={{ padding: '3px 10px', fontSize: '10px' }} onClick={() => setIsPlaying((p) => !p)}>
             {isPlaying ? '⏸ PAUSE' : '▶ PLAY'}
           </button>
+          {setPlaybackSpeed && (
+            <div style={{ display: 'flex', gap: '2px', background: '#090d16', padding: '2px', borderRadius: '6px', border: '1px solid #334155' }}>
+              {[1, 5, 10, 100, 1000].map((sp) => (
+                <button
+                  key={sp}
+                  className={`btn ${playbackSpeed === sp ? 'active' : ''}`}
+                  style={{ padding: '2px 6px', fontSize: '9.5px', borderRadius: '4px' }}
+                  onClick={() => setPlaybackSpeed(sp)}
+                >
+                  {sp}x
+                </button>
+              ))}
+            </div>
+          )}
           {loadDayFromSupabase && (
             <button className="btn" style={{ padding: '3px 9px', fontSize: '10px' }} onClick={() => loadDayFromSupabase(selectedDate)}>
               SUPABASE {selectedDate}

@@ -150,6 +150,7 @@ export function useTelemetryStream() {
   const [historicalRows, setHistoricalRows] = useState([]);
   const [replayIndex, setReplayIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [playbackSpeed, setPlaybackSpeed] = useState(1); // 1 | 5 | 10 | 100 | 1000
   const [selectedDate, setSelectedDate] = useState('2026-12-02');
   const [history, setHistory] = useState({
     gx: Array(45).fill(0),
@@ -544,12 +545,20 @@ export function useTelemetryStream() {
 
   useEffect(() => {
     if (!isPlaying || historicalRows.length === 0) return;
-    const step = historicalRows.length > 1500 ? 4 : 1;
+    // Scale step & tick interval smoothly for 1x, 5x, 10x, 100x, 1000x across 471-row or 4,485-row datasets
+    const speedMap = {
+      1:    { step: 1,   ms: 200 },
+      5:    { step: 2,   ms: 80  },
+      10:   { step: 4,   ms: 80  },
+      100:  { step: 25,  ms: 50  },
+      1000: { step: 120, ms: 40  },
+    };
+    const cfg = speedMap[playbackSpeed] || speedMap[1];
     const id = setInterval(() => {
-      setReplayIndex((idx) => (idx + step) % historicalRows.length);
-    }, 120);
+      setReplayIndex((idx) => (idx + cfg.step) % historicalRows.length);
+    }, cfg.ms);
     return () => clearInterval(id);
-  }, [isPlaying, historicalRows]);
+  }, [isPlaying, historicalRows, playbackSpeed]);
 
   const fixZeroPlane = useCallback(async () => {
     setTare({
@@ -592,6 +601,8 @@ export function useTelemetryStream() {
     setReplayIndex,
     isPlaying,
     setIsPlaying,
+    playbackSpeed,
+    setPlaybackSpeed,
     selectedDate,
     setSelectedDate,
     loadDayFromSupabase,

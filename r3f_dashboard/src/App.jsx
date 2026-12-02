@@ -62,6 +62,8 @@ export default function App() {
     setReplayIndex,
     isPlaying,
     setIsPlaying,
+    playbackSpeed,
+    setPlaybackSpeed,
     selectedDate,
     setSelectedDate,
     loadDayFromSupabase,
@@ -186,10 +188,22 @@ export default function App() {
             <TelemetrySidebar telemetry={telemetry} history={history} hz={hz} bist={bist} />
           </div>
           {historicalRows.length > 0 && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '5px 14px', background: 'rgba(15,23,42,0.95)', borderTop: '1px solid rgba(56,189,248,0.28)', fontSize: '11px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '5px 14px', background: 'rgba(15,23,42,0.95)', borderTop: '1px solid rgba(56,189,248,0.28)', fontSize: '11px', flexWrap: 'wrap' }}>
               <button className="btn active" style={{ padding: '3px 10px', fontSize: '10px' }} onClick={() => setIsPlaying((p) => !p)}>
                 {isPlaying ? '⏸ PAUSE' : '▶ PLAY'}
               </button>
+              <div style={{ display: 'flex', gap: '2px', background: '#090d16', padding: '2px', borderRadius: '6px', border: '1px solid #334155' }}>
+                {[1, 5, 10, 100, 1000].map((sp) => (
+                  <button
+                    key={sp}
+                    className={`btn ${playbackSpeed === sp ? 'active' : ''}`}
+                    style={{ padding: '2px 6px', fontSize: '9.5px', borderRadius: '4px' }}
+                    onClick={() => setPlaybackSpeed(sp)}
+                  >
+                    {sp}x
+                  </button>
+                ))}
+              </div>
               <button className="btn" style={{ padding: '3px 9px', fontSize: '10px' }} onClick={() => loadDayFromSupabase(selectedDate)}>
                 SUPABASE {selectedDate}
               </button>
@@ -202,7 +216,7 @@ export default function App() {
                 max={Math.max(0, historicalRows.length - 1)}
                 value={replayIndex}
                 onChange={(e) => setReplayIndex(Number(e.target.value))}
-                style={{ flex: 1, accentColor: '#38bdf8' }}
+                style={{ flex: 1, minWidth: '120px', accentColor: '#38bdf8' }}
               />
               <span style={{ color: '#67e8f9', fontFamily: 'monospace', fontWeight: 700 }}>
                 {replayIndex + 1} / {historicalRows.length} · {telemetry.ts}
@@ -221,6 +235,8 @@ export default function App() {
           setReplayIndex={setReplayIndex}
           isPlaying={isPlaying}
           setIsPlaying={setIsPlaying}
+          playbackSpeed={playbackSpeed}
+          setPlaybackSpeed={setPlaybackSpeed}
           selectedDate={selectedDate}
           setSelectedDate={setSelectedDate}
           loadDayFromSupabase={loadDayFromSupabase}
@@ -241,6 +257,8 @@ export default function App() {
           setReplayIndex={setReplayIndex}
           isPlaying={isPlaying}
           setIsPlaying={setIsPlaying}
+          playbackSpeed={playbackSpeed}
+          setPlaybackSpeed={setPlaybackSpeed}
           selectedDate={selectedDate}
           loadDayFromSupabase={loadDayFromSupabase}
           loadTodayBundledCsv={loadTodayBundledCsv}

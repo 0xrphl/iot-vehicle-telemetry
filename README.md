@@ -1,28 +1,55 @@
+<p align="center">
+  <img src="images/logo_utp.png" alt="UTP" height="64" />
+  &nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="images/logo_crt.png" alt="Colombia Racing Team CRT" height="68" />
+</p>
+
 # 🏎️ SOTA IoT Electric Delta-Kart Telemetry & 3D React Three Fiber Dashboard
 
-🌐 [Español](README.es.md)
+🌐 [Español](README.es.md) · 🚀 [**Live 3D Dashboard**](https://0xraphael.com/college/iot-vehicle-telemetry/) · 💻 [**GitHub Repository**](https://github.com/0xrphl/iot-vehicle-telemetry)
 
-High-frequency single-vehicle IoT telemetry system, parametric 30mm profile tube skeleton 3D model, dark-mode Leaflet GPS mapping with real-time 3D R3F Kart overlay, precision DS3231 TCXO RTC blackbox logging, and adaptive 4G LTE / Wi-Fi Supabase cloud synchronization for the **LilyGO T-SIM7672G V1.1 (ESP32-S3-WROOM-1 MCN16R8)**.
+High-frequency single-vehicle IoT telemetry system, parametric 30mm profile tube skeleton 3D model, dark-mode Leaflet GPS mapping (Zoom 13–22) with progressive track replay (`1x`–`1000x`), upright Rodrigues gravity-decomposed 3D Kart overlay, 2 remote ESP-NOW ESP32 DevKit wireless nodes, Power BI `.pbip` analytics, and adaptive 4G LTE / Wi-Fi Supabase cloud synchronization for the **LilyGO T-SIM7672G V1.1 (ESP32-S3-WROOM-1 MCN16R8)** developed by **Universidad Tecnológica de Pereira (UTP) × Colombia Racing Team (CRT)**.
 
-[![Version](https://img.shields.io/badge/version-2.2.0-blue.svg)]()
+[![Version](https://img.shields.io/badge/version-3.0.0-blue.svg)]()
 [![Location](https://img.shields.io/badge/location-UTP%20Pereira%2C%20Colombia-orange.svg)]()
-[![Live Demo](https://img.shields.io/badge/▶_Live_Demo-3D_R3F_Dashboard-00c853.svg)](https://0xraphael.com/college/iot-vehicle-telemetry)
-[![Hardware](https://img.shields.io/badge/MCU-LilyGO_T--SIM7672G_ESP32--S3-7c4dff.svg)](https://github.com/0xrphl/iot-vehicle-telemetry)
+[![Live Demo](https://img.shields.io/badge/▶_Live_Demo-0xraphael.com%2Fcollege%2Fiot--vehicle--telemetry-00c853.svg)](https://0xraphael.com/college/iot-vehicle-telemetry/)
+[![GitHub](https://img.shields.io/badge/GitHub-0xrphl%2Fiot--vehicle--telemetry-181717.svg?logo=github)](https://github.com/0xrphl/iot-vehicle-telemetry)
 
 ---
 
-## 1. Single-Vehicle Hardware & Instrumentation Architecture
+## 📊 Live 3D React Three Fiber Dashboard Showcase
 
-- **Microcontroller**: LilyGO T-SIM7672G V1.1 (`ESP32-S3-WROOM-1 MCN16R8`, Dual-Core 240MHz, `16MB Flash`, `8MB OPI PSRAM`).
-- **Modem & Multi-GNSS**: SIMCom `SIM7670G / SIM7672G` 4G LTE Cat-1 + Multi-Constellation GNSS (`GPS + GLONASS + Galileo + BeiDou`) with active 28dBi ceramic antenna 3.3V LNA bias (`AT+CGSETV=4,1`) and active-LOW `RESET` (`GPIO 17` held `HIGH`).
-- **Smart Dual Wi-Fi + Concurrent Local Hotspot (`WIFI_AP_STA`)**: Auto-scans primary Wi-Fi and campus fallback (`utp` / `UTP`, credentials loaded from gitignored `secrets.h`) for Supabase cloud sync + atomic NTP UTC, while simultaneously broadcasting **`Kart-Cal-Lab`** (`12345678`) at **`http://192.168.4.1/`** (zero-CDN 30 Hz 3D Cube + Live Temp/Humidity oscilloscope + `/cal` 6-sensor calibration lab).
-- **Bus 0 (`Wire`, 400 kHz) — Primary IMU**: Bosch **BMI160** 6-DOF (`SDA: GPIO 1`, `SCL: GPIO 2`, `0x68`) @ **30 Hz** with stationary gyro bias & 1g level calibration.
-- **Bus 1 (`Wire1`, 100 kHz) — Precision RTC & EEPROM**: Maxim **DS3231SN TCXO** (`0x68`, genuine BCD check + `Reg 0x10` crystal aging trim) + **AT24C32** EEPROM (`0x57`) on `SDA: GPIO 42`, `SCL: GPIO 41`.
-- **Bus 2 (Dedicated Open-Drain I2C, 100 kHz) — Ambient Hygrometer**: **Red 4-Pin Sensirion SHT31-DIS** (`SDA: GPIO 40`, `SCL: GPIO 39`, fixed `0x44` + dual CRC-8 `0x31`) @ **2 Hz** with NVS calibration, Magnus-Tetens Dew Point, VPD, and 1.5s Heater BIST.
-- **Bus 3 (Dedicated Open-Drain I2C, 100 kHz) — 48V DC Traction Pack Monitor**: Texas Instruments **INA226 (16-bit) / INA228 (20-bit 85V)** (`SDA: GPIO 6`, `SCL: GPIO 7`, `VCC: 3V3`, `GND: GND`, `0x40`) @ **20 Hz** measuring 48V pack voltage (`V`), shunt drop (`mV`), traction current (`A`), power (`W`), and cumulative energy (`Wh` / `Ah`).
-- **Bus 4 (Maxim 1-Wire) — Powertrain Thermal Probes**: Waterproof M12 stainless **DS18B20** probe(s) on **`GPIO 15`** (+ mandatory `4.7 kΩ` pull-up to `3V3`; auto-scans free pins `IO15, 16, 8`; avoids strapping pin `IO46`) supporting 1–2 probes (`ds18_ctrl_c` Controller & `ds18_motor_c` Motor) at 11-bit (`0.125°C`, `385ms` non-blocking + Scratchpad CRC-8).
-- **Power & Blackbox Storage**: Onboard **18650 Battery** (`GPIO 4` ADC in raw `V` & `mV`, no %) + **32 GB MicroSD** (`CS:13, MOSI:14, SCK:21, MISO:47`) preserving all `/logs/kart_session_XXXX.csv` (5 Hz) and `/calibration/*.csv` certificates.
-- **Cloud Database**: **Supabase PostgreSQL** (`kart_sessions`, `kart_telemetry`, `v_kart_live`) with auto-negotiated schema compatibility & `<500 MB` free-tier ring-buffer trigger.
+| 1. 3D Chassis Studio + UTP GPS Map + 3D Rotating Logos | 2. Day Replay (`1x–1000x`) & Multi-Channel Charts | 3. Full-Screen GPS Track (Zoom 13–22) + 3D Kart |
+| :---: | :---: | :---: |
+| ![3D Studio + Map](images/3d%20three%20js%20and%20leaflet%20dashboard%20demo%20screenshot.png) | ![Day Replay Charts](images/3d%20three%20js%20and%20leaflet%20dashboard%20demo%20screenshot%202d%20tilt%20screenshot.png) | ![Full GPS Track](images/dashboard_view3_gps_track.jpg) |
+
+- **Live Web App**: [https://0xraphael.com/college/iot-vehicle-telemetry/](https://0xraphael.com/college/iot-vehicle-telemetry/)
+- **Source Code**: [https://github.com/0xrphl/iot-vehicle-telemetry](https://github.com/0xrphl/iot-vehicle-telemetry)
+- **Editable Power BI Project (`.pbip`)**: [`power_bi_dashboard/Kart_Telemetry_Dashboard.pbip`](power_bi_dashboard/README.md) (4 dark-themed white-font pages with UTP × CRT logos & 17 DAX measures)
+- **Scientific Reports**:
+  - [`docs/DOCUMENTO_TECNICO_TELEMETRIA_IOT_DELTA_KART_UTP_CRT.docx`](docs/DOCUMENTO_TECNICO_TELEMETRIA_IOT_DELTA_KART_UTP_CRT.docx) — Full Spanish Capstone Technical Document (BOM, CAD/3D Print, Calibrations, Bibliography)
+  - [`docs/REPORTE_CALIBRACION_Y_AUDITORIA_TELEMETRIA.html`](docs/REPORTE_CALIBRACION_Y_AUDITORIA_TELEMETRIA.html) — Full Spanish Calibration & Forensic Telemetry Audit HTML Report
+  - [`docs/TELEMETRY_STORAGE_AND_IMU_GRAVITY_ANALYSIS.md`](docs/TELEMETRY_STORAGE_AND_IMU_GRAVITY_ANALYSIS.md) — Row Storage Rate Audit & BMI160 3D Rodrigues Gravity Decomposition
+
+---
+
+## 1. Single-Vehicle Hardware, ESP-NOW 2-Node & Calibration Architecture
+
+- **Master Gateway**: LilyGO T-SIM7672G V1.1 (`ESP32-S3-WROOM-1 MCN16R8`, Dual-Core 240MHz, `16MB Flash`, `8MB OPI PSRAM`, STA MAC **`28:84:85:38:CB:C4`**, Wi-Fi Ch `1`).
+- **2 Standalone Remote ESP-NOW ESP32 DevKit V1 Nodes** (isolated sketches in [`main/espnow_remote_nodes/`](main/espnow_remote_nodes/README.md) — NOT flashed into `main/main.ino`):
+  - **Node 1 (Current / Amps)**: DOIT ESP32 DevKit V1 + **ACS758** (`OU1 -> GPIO 34`, `IP+/IP-` in series with 48V traction load, 4 Hz).
+  - **Node 2 (Wheel Speed & Angular Velocity $\dot{\theta}$)**: DOIT ESP32 DevKit V1 (pre-bound TX MAC **`B8:BB:11:58:B6:48`**) + Hall magnetic pickup (`DO -> GPIO 27`, $D = 0.80\,\text{m}$, 1 Hz; LilyGO derives $\dot{\theta}$ `rad/s` & $\theta$ `°`, $r = 0.810$ vs. GNSS).
+- **Calibrated Wired Buses on LilyGO**:
+  - **Bus 0 (`Wire`, IO1/IO2)**: **Bosch BMI160** 6-DOF IMU @ 30 Hz + 3D Rodrigues gravity-vector decomposition ($R_{\text{mount}}$ for vertical enclosure) + GPS-vector heading lock.
+  - **Bus 1 (`Wire1`, IO42/IO41)**: **DS3231SN TCXO RTC** (`0x68`) + **AT24C32 EEPROM** (`0x57`).
+  - **Bus 2 (Open-Drain I2C, IO40/IO39)**: **Red 4-Pin Sensirion SHT31-DIS** (`0x44`) with bench-calibrated **`-1.5000 °C`** default offset (`SHT31_DEFAULT_TEMP_OFFSET_C`), Magnus-Tetens Dew Point & VPD.
+  - **Bus 3 (Open-Drain I2C, IO6/IO7)**: **TI INA228 (20-bit 85V) / INA226** 48V traction bus (`V_corr = 0.9956008335 · V_ina + 0.4829914332 V`, RMSE `4.28 mV`).
+  - **Bus 4 (1-Wire, IO15 + 4.7 kΩ)**: Waterproof M12 **DS18B20** controller & motor thermal probes (11-bit, CRC-8).
+  - **32 GB MicroSD Blackbox & Supabase**: Guaranteed 40-column CSV headers (`main/sensors/sd_logger.h`, ~3.45 Hz on SD) + adaptive 4 s active / 30 s idle Supabase sync (`lat = 0.0` until valid GNSS fix).
+
+### 3D-Printed Mechanical Enclosures & Mounts (PETG 100% Infill — SolidWorks 2025 + ElegooSlicer)
+- **Axial 38.4 mm Chassis Tube Clamp & Enclosure (`sujecion_axial_d38_4`)**: Iterated from `V1 → V2 → V3 → V4 → V4.5 (tapas)` in SolidWorks 2025 (`0.2 mm` layer height, `100%` infill PETG, M5 base fasteners, 4-tray enclosure lids).
+- **Auxiliary 3D-Printed Sub-Assemblies**: Hall-effect magnetic wheel speed sensor bracket (`Magnetico` / `Sujeción sensor de velocidad`) and quick-lock 462D power distribution panel housing (`panel de distribución`).
 
 ---
 
