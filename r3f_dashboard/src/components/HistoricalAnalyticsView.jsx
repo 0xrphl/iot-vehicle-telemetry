@@ -57,6 +57,7 @@ export function HistoricalAnalyticsView({
   selectedDate,
   setSelectedDate,
   loadDayFromSupabase,
+  loadTodayBundledCsv,
   handleCsvUpload
 }) {
   const isReplay = historicalRows.length > 0;
@@ -64,13 +65,12 @@ export function HistoricalAnalyticsView({
   const gyData = isReplay ? historicalRows.map((r) => r.gy) : history.gy;
   const gzData = isReplay ? historicalRows.map((r) => r.gz) : history.gz;
 
-  const axData = isReplay ? historicalRows.map((r) => r.ax) : history.ax;
-  const ayData = isReplay ? historicalRows.map((r) => r.ay) : history.ay;
-  const azData = isReplay ? historicalRows.map((r) => r.az) : history.az;
-
-  const vbatData  = isReplay ? historicalRows.map((r) => r.vbat_mv) : Array(45).fill(telemetry.vbat_mv);
-  const gTempData = isReplay ? historicalRows.map((r) => r.gyro_temp || r.gyro_temp_c || 30.2) : Array(45).fill(telemetry.gyro_temp);
-  const rTempData = isReplay ? historicalRows.map((r) => r.rtc_temp || r.rtc_temp_c || 29.8) : Array(45).fill(telemetry.rtc_temp);
+  const inaVData  = isReplay ? historicalRows.map((r) => r.ina_v || 0) : Array(45).fill(telemetry.ina_v || 0);
+  const currData  = isReplay ? historicalRows.map((r) => Math.abs(r.espnow_curr_a || 0)) : Array(45).fill(Math.abs(telemetry.espnow_curr_a || 0));
+  const velData   = isReplay ? historicalRows.map((r) => r.espnow_vel_kmh || 0) : Array(45).fill(telemetry.espnow_vel_kmh || 0);
+  const omegaData = isReplay ? historicalRows.map((r) => r.espnow_omega || 0) : Array(45).fill(telemetry.espnow_omega || 0);
+  const gTempData = isReplay ? historicalRows.map((r) => r.ds18_ctrl || r.gyro_temp || 25) : Array(45).fill(telemetry.ds18_ctrl || telemetry.gyro_temp);
+  const rTempData = isReplay ? historicalRows.map((r) => r.sht_temp || r.rtc_temp || 23) : Array(45).fill(telemetry.sht_temp || telemetry.rtc_temp);
 
   const ggX = 75 + Math.max(-1.5, Math.min(1.5, telemetry.ax)) * 42;
   const ggY = 75 - Math.max(-1.5, Math.min(1.5, telemetry.ay)) * 42;
@@ -89,6 +89,9 @@ export function HistoricalAnalyticsView({
           />
           <button className="btn active" onClick={() => loadDayFromSupabase(selectedDate)}>
             LOAD DAY FROM SUPABASE
+          </button>
+          <button className="btn" style={{ background: '#065f46', color: '#ecfdf5', borderColor: '#10b981' }} onClick={loadTodayBundledCsv}>
+            LOAD TODAY SD CSV (4,485 PTS)
           </button>
           <label className="btn" style={{ cursor: 'pointer' }}>
             IMPORT 32GB SD CSV
@@ -117,6 +120,31 @@ export function HistoricalAnalyticsView({
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 260px', gap: '10px', flex: 1 }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
           <LargeTelemetrySvgChart
+            title="48V DC Traction Bus Voltage (INA228) & Remote Current (ACS758)"
+            unit=""
+            minVal={0}
+            maxVal={60}
+            activeIdx={isReplay ? replayIndex : null}
+            seriesList={[
+              { label: '48V Bus', color: '#38bdf8', data: inaVData, current: `${(telemetry.ina_v || 0).toFixed(2)}V` },
+              { label: 'ESP-NOW |A|', color: '#f59e0b', data: currData, current: `${Math.abs(telemetry.espnow_curr_a || 0).toFixed(1)}A` }
+            ]}
+          />
+          <LargeTelemetrySvgChart
+            title="Remote ESP-NOW Node 2: Wheel Speed (km/h) & Angular Velocity θ̇ (rad/s)"
+            unit=""
+            minVal={0}
+            maxVal={25}
+            activeIdx={isReplay ? replayIndex : null}
+            seriesList={[
+              { label: 'Speed', color: '#10b981', data: velData, current: `${(telemetry.espnow_vel_kmh || 0).toFixed(1)} km/h` },
+              { label: 'θ̇', color: '#a855f7', data: omegaData, current: `${(telemetry.espnow_omega || 0).toFixed(2)} rad/s` }
+            ]}
+          />
+        </div>
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+          <LargeTelemetrySvgChart
             title="BMI160 Gyroscope Angular Velocity (Gx, Gy, Gz)"
             unit="°/s"
             minVal={-220}
@@ -129,39 +157,14 @@ export function HistoricalAnalyticsView({
             ]}
           />
           <LargeTelemetrySvgChart
-            title="BMI160 Accelerometer G-Forces (Ax, Ay, Az)"
-            unit="g"
-            minVal={-2.2}
-            maxVal={2.2}
-            activeIdx={isReplay ? replayIndex : null}
-            seriesList={[
-              { label: 'Ax', color: '#f43f5e', data: axData, current: telemetry.ax.toFixed(2) },
-              { label: 'Ay', color: '#10b981', data: ayData, current: telemetry.ay.toFixed(2) },
-              { label: 'Az', color: '#38bdf8', data: azData, current: telemetry.az.toFixed(2) }
-            ]}
-          />
-        </div>
-
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-          <LargeTelemetrySvgChart
-            title="18650 Battery Discharge & Power Curve (mV - No %)"
-            unit="mV"
-            minVal={3000}
-            maxVal={4300}
-            activeIdx={isReplay ? replayIndex : null}
-            seriesList={[
-              { label: '18650 VBAT', color: '#10b981', data: vbatData, current: `${telemetry.vbat_mv} (${telemetry.vbat_v.toFixed(3)}V)` }
-            ]}
-          />
-          <LargeTelemetrySvgChart
-            title="Dual Thermal Profile: BMI160 Gyro Temp vs DS3231 RTC Temp"
+            title="Thermal Profile: DS18B20 Controller vs SHT31 (-1.5°C Calibrated)"
             unit="°C"
             minVal={15}
-            maxVal={50}
+            maxVal={55}
             activeIdx={isReplay ? replayIndex : null}
             seriesList={[
-              { label: 'Gyro Die', color: '#f43f5e', data: gTempData, current: telemetry.gyro_temp.toFixed(1) },
-              { label: 'DS3231 RTC', color: '#38bdf8', data: rTempData, current: telemetry.rtc_temp.toFixed(2) }
+              { label: 'DS18B20 Ctrl', color: '#f43f5e', data: gTempData, current: (telemetry.ds18_ctrl || 0).toFixed(1) },
+              { label: 'SHT31 Cal', color: '#38bdf8', data: rTempData, current: (telemetry.sht_temp || 0).toFixed(2) }
             ]}
           />
         </div>

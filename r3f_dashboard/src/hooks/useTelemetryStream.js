@@ -14,72 +14,72 @@ const SUPABASE_ANON_KEY =
   'sb_publishable_m6sJshs7hjbYHlE0lUGx9Q_ZM-wXn6e';
 
 const DEFAULT_TELEMETRY = {
-  ts: '2026-11-27T12:46:55Z',
-  vbat_mv: 4040,
-  vbat_v: 4.040,
+  ts: '2026-12-02T14:26:13Z',
+  vbat_mv: 3946,
+  vbat_v: 3.946,
   solar_mv: 0,
-  gyro_temp: 26.3,
-  rtc_temp: 24.00,
+  gyro_temp: 27.4,
+  rtc_temp: 23.25,
   sht_ok: 1,
-  sht_temp: 24.60,
-  sht_hum: 79.5,
-  dew_point: 20.8,
-  vpd_kpa: 0.63,
+  sht_temp: 22.73,
+  sht_hum: 81.07,
+  dew_point: 20.77,
+  vpd_kpa: 0.56,
   ds18_ok: 1,
   ds18_pin: 15,
-  ds18_ctrl: 23.25,
+  ds18_ctrl: 32.50,
   ds18_mot: 0.0,
   ina_ok: 1,
-  ina_v: 4.084,
+  ina_v: 52.381,
   ina_a: 0.0,
   ina_w: 0.0,
   ina_wh: 0.0,
   espnow_ok: 1,
   espnow_ch: 1,
-  espnow_rx_mac: 'B8:BB:11:58:60:B8',
-  espnow_curr_ok: 0,
-  espnow_curr_a: 0.0,
-  espnow_vel_ok: 0,
+  espnow_rx_mac: '28:84:85:38:CB:C4',
+  espnow_curr_ok: 1,
+  espnow_curr_a: -12.822,
+  espnow_vel_ok: 1,
   espnow_vel_kmh: 0.0,
   espnow_omega: 0.0,
   espnow_theta: 0.0,
-  ax: 0.008,
-  ay: -0.105,
-  az: 1.015,
-  gx: -0.78,
-  gy: -0.31,
-  gz: 0.32,
-  roll: 0.0,
-  pitch: 0.0,
-  yaw: 0.0,
-  hdg_cw: 0.0,
-  imu_zcal: 0,
-  peak_g: 1.02,
-  vib: 0.012,
-  lat: 4.79520,
-  lon: -75.68860,
+  ax: -0.185,
+  ay: -1.004,
+  az: -0.284,
+  gx: -0.84,
+  gy: -0.28,
+  gz: 0.30,
+  roll: -1.18,
+  pitch: 2.80,
+  yaw: 359.99,
+  hdg_cw: 359.99,
+  imu_zcal: 1,
+  peak_g: 1.06,
+  vib: 0.060,
+  lat: 4.795527,
+  lon: -75.690818,
   spd: 0.0,
-  alt: 1445.0,
-  crs: 0.0,
-  sats: 9,
-  sats_view: 12,
-  gps_sv: 6,
-  bds_sv: 3,
-  glo_sv: 2,
-  gal_sv: 1,
-  cn0_max: 34,
-  hdop: 1.1,
+  alt: 1501.0,
+  crs: 268.9,
+  sats: 26,
+  sats_view: 26,
+  gps_sv: 12,
+  bds_sv: 8,
+  glo_sv: 4,
+  gal_sv: 2,
+  cn0_max: 38,
+  hdop: 0.7,
   fix: 3,
   utp_dist_m: 12.0,
   place_ok: 1,
   sd_ok: 1,
-  sd_kb: 24,
-  sd_rec: 180,
-  boot: 546,
+  sd_kb: 1088,
+  sd_rec: 4485,
+  boot: 569,
   rssi: -52,
   net: 1,
   wifi_ssid: 'Kart-Cal-Lab',
-  cloud: 1288
+  cloud: 471
 };
 
 export function useTelemetryStream() {
@@ -93,15 +93,14 @@ export function useTelemetryStream() {
     return localStorage.getItem('kart-esp-host') || '192.168.4.1';
   });
   const [hz, setHz] = useState(0);
-  const [dataSource, setDataSource] = useState('LOCAL_WS'); // 'LOCAL_WS' | 'SUPABASE' | 'HISTORY'
-  const [supabaseStatus, setSupabaseStatus] = useState('SYNCED');
+  const [dataSource, setDataSource] = useState('HISTORY'); // 'LOCAL_WS' | 'SUPABASE' | 'HISTORY'
+  const [supabaseStatus, setSupabaseStatus] = useState('READY');
   const [tare, setTare] = useState({ roll: 0, pitch: 0, yaw: 0 });
-  const [simMode, setSimMode] = useState(true);
-  const [gpsPoints, setGpsPoints] = useState([[4.79520, -75.68860]]);
+  const [gpsPoints, setGpsPoints] = useState([[4.795527, -75.690818]]);
   const [historicalRows, setHistoricalRows] = useState([]);
   const [replayIndex, setReplayIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [selectedDate, setSelectedDate] = useState('2026-11-08');
+  const [selectedDate, setSelectedDate] = useState('2026-12-02');
   const [history, setHistory] = useState({
     gx: Array(45).fill(0),
     gy: Array(45).fill(0),
@@ -113,7 +112,6 @@ export function useTelemetryStream() {
 
   const msgCounter = useRef(0);
   const latestRef  = useRef(DEFAULT_TELEMETRY);
-  const simAngle   = useRef(0);
 
   const pushSample = useCallback((raw) => {
     msgCounter.current += 1;
@@ -200,7 +198,6 @@ export function useTelemetryStream() {
         ws.onopen = () => {
           if (!unmounted) {
             setConnected(true);
-            setSimMode(false);
           }
         };
         ws.onmessage = (evt) => {
@@ -326,51 +323,6 @@ export function useTelemetryStream() {
     return () => clearInterval(id);
   }, []);
 
-  useEffect(() => {
-    if (!simMode) return;
-    const id = setInterval(() => {
-      simAngle.current += 0.04;
-      const a = simAngle.current;
-      const simLat = 4.79520 + Math.sin(a) * 0.00085;
-      const simLon = -75.68860 + Math.cos(a * 0.5) * 0.00120;
-      const courseRad = Math.atan2(
-        -0.5 * Math.sin(a * 0.5) * 0.00120,
-        Math.cos(a) * 0.00085
-      );
-      const courseDeg = (courseRad * 180) / Math.PI;
-
-      pushSample({
-        ts: new Date().toISOString().slice(0, 19) + 'Z',
-        vbat_mv: 4075 - Math.round(Math.sin(a) * 15),
-        vbat_v: +(4.075 - Math.sin(a) * 0.015).toFixed(3),
-        solar_mv: 4890,
-        gyro_temp: +(30.2 + Math.sin(a * 0.2) * 0.3).toFixed(1),
-        rtc_temp: 29.75,
-        ax: +(Math.sin(a) * 0.42).toFixed(3),
-        ay: +(Math.cos(a) * 0.28).toFixed(3),
-        az: +(1.01 + Math.sin(a * 3) * 0.05).toFixed(3),
-        gx: +(Math.cos(a) * 18.4).toFixed(2),
-        gy: +(Math.sin(a) * 9.5).toFixed(2),
-        gz: +(Math.cos(a * 0.5) * 42.0).toFixed(2),
-        roll: +(Math.sin(a) * 9.5).toFixed(2),
-        pitch: +(Math.cos(a * 2) * 3.8).toFixed(2),
-        yaw: +courseDeg.toFixed(2),
-        lat: simLat,
-        lon: simLon,
-        spd: +(29.5 + Math.sin(a * 2) * 7.2).toFixed(1),
-        alt: 1412,
-        crs: +courseDeg.toFixed(1),
-        sats: 11,
-        fix: 3,
-        sd_ok: 1,
-        sd_kb: 164,
-        cloud: 48,
-        boot: 3
-      });
-    }, 50);
-    return () => clearInterval(id);
-  }, [simMode, pushSample]);
-
   const tareNow = useCallback(() => {
     setTare({
       roll: latestRef.current.roll || 0,
@@ -379,12 +331,90 @@ export function useTelemetryStream() {
     });
   }, []);
 
+  const parseCsvText = useCallback((text) => {
+    const lines = text.trim().split(/\r?\n/);
+    if (lines.length < 2) return [];
+    const startIdx = lines[0].startsWith('rtc_ts') ? 1 : 0;
+    const parsed = [];
+    for (let i = startIdx; i < lines.length; i++) {
+      const cols = lines[i].split(',');
+      if (cols.length >= 25) {
+        const inaV = cols.length >= 33 ? Number(cols[32]) : 0;
+        const espCurr = cols.length >= 37 ? Number(cols[36]) : 0;
+        const espVel = cols.length >= 38 ? Number(cols[37]) : 0;
+        const espOmega = cols.length >= 39 ? Number(cols[38]) : 0;
+        const espTheta = cols.length >= 40 ? Number(cols[39]) : 0;
+        const shtCal = cols.length >= 47 ? Number(cols[46]) : (cols.length >= 26 ? Number(cols[25]) - 1.5 : 0);
+        const tractW = cols.length >= 44 ? Number(cols[43]) : +(inaV * Math.abs(espCurr)).toFixed(2);
+        const cumWh = cols.length >= 45 ? Number(cols[44]) : (cols.length >= 36 ? Number(cols[35]) : 0);
+        parsed.push({
+          ts: cols[0],
+          vbat_mv: Number(cols[2]) || 0, vbat_v: Number(cols[3]) || 0, solar_mv: Number(cols[4]) || 0,
+          gyro_temp: Number(cols[5]) || 0, rtc_temp: Number(cols[6]) || 0,
+          ax: Number(cols[7]) || 0, ay: Number(cols[8]) || 0, az: Number(cols[9]) || 0,
+          gx: Number(cols[10]) || 0, gy: Number(cols[11]) || 0, gz: Number(cols[12]) || 0,
+          roll: Number(cols[13]) || 0, pitch: Number(cols[14]) || 0, yaw: Number(cols[15]) || 0,
+          hdg_cw: ((Number(cols[15]) % 360) + 360) % 360,
+          peak_g: Number(cols[16]) || 0, vib: Number(cols[17]) || 0,
+          lat: Number(cols[18]) || 4.795527, lon: Number(cols[19]) || -75.690818,
+          spd: Number(cols[20]) || 0, alt: Number(cols[21]) || 1445, crs: Number(cols[22]) || 0,
+          sats: Number(cols[23]) || 0, fix: Number(cols[24]) || 0,
+          sht_ok: cols.length >= 26 ? 1 : 0, sht_temp: shtCal,
+          sht_hum: cols.length >= 27 ? Number(cols[26]) : 0,
+          dew_point: cols.length >= 28 ? Number(cols[27]) : 0,
+          hdop: cols.length >= 29 ? Number(cols[28]) : 99.9,
+          sats_view: cols.length >= 30 ? Number(cols[29]) : Number(cols[23]) || 0,
+          ds18_ok: cols.length >= 31 ? 1 : 0,
+          ds18_ctrl: cols.length >= 31 ? Number(cols[30]) : 0,
+          ds18_mot: cols.length >= 32 ? Number(cols[31]) : 0,
+          ina_ok: cols.length >= 33 ? 1 : 0, ina_v: inaV,
+          ina_a: cols.length >= 34 ? Number(cols[33]) : 0,
+          ina_w: tractW, ina_wh: cumWh,
+          espnow_ok: 1, espnow_ch: 1, espnow_rx_mac: '28:84:85:38:CB:C4',
+          espnow_curr_ok: cols.length >= 37 ? 1 : 0, espnow_curr_a: espCurr,
+          espnow_vel_ok: cols.length >= 38 ? 1 : 0, espnow_vel_kmh: espVel,
+          espnow_omega: espOmega, espnow_theta: espTheta,
+          sd_ok: 1, sd_kb: 1088, boot: 569
+        });
+      }
+    }
+    return parsed;
+  }, []);
+
+  const applyLoadedHistory = useCallback((mapped, statusLabel) => {
+    if (!mapped || mapped.length === 0) return;
+    const validGps = mapped.filter((m) => (m.fix >= 2 || Math.abs(m.lat - 4.7952) > 0.00005) && Math.abs(m.lat) > 0.001);
+    const pts = (validGps.length > 0 ? validGps : mapped).map((m) => [m.lat, m.lon]);
+    setHistoricalRows(mapped);
+    setGpsPoints(pts);
+    setReplayIndex(0);
+    pushSample(mapped[0]);
+    setDataSource('HISTORY');
+    setIsPlaying(true);
+    if (statusLabel) setSupabaseStatus(statusLabel);
+  }, [pushSample]);
+
+  const loadTodayBundledCsv = useCallback(async () => {
+    try {
+      setSupabaseStatus('LOADING SD CSV...');
+      const resp = await fetch('./data/kart_session_0569_clean.csv');
+      if (resp.ok) {
+        const parsed = parseCsvText(await resp.text());
+        if (parsed.length > 0) {
+          applyLoadedHistory(parsed, `CSV ${parsed.length} PTS`);
+          return true;
+        }
+      }
+    } catch (_) {}
+    return false;
+  }, [parseCsvText, applyLoadedHistory]);
+
   const loadDayFromSupabase = useCallback(async (dateStr) => {
     try {
       setSupabaseStatus('LOADING DAY...');
       const startIso = `${dateStr}T00:00:00Z`;
       const endIso   = `${dateStr}T23:59:59Z`;
-      const url = `${SUPABASE_BASE_URL}/rest/v1/kart_telemetry?rtc_ts=gte.${startIso}&rtc_ts=lte.${endIso}&order=id.asc&limit=500`;
+      const url = `${SUPABASE_BASE_URL}/rest/v1/kart_telemetry?rtc_ts=gte.${startIso}&rtc_ts=lte.${endIso}&order=id.asc&limit=5000`;
       const key = SUPABASE_ANON_KEY;
       const resp = await fetch(url, {
         headers: { apikey: key, Authorization: `Bearer ${key}` }
@@ -393,62 +423,39 @@ export function useTelemetryStream() {
         const rows = await resp.json();
         if (rows && rows.length > 0) {
           const mapped = rows.map(mapSupabaseRow);
-          setHistoricalRows(mapped);
-          setGpsPoints(mapped.map((m) => [m.lat, m.lon]));
-          setReplayIndex(0);
-          pushSample(mapped[0]);
-          setDataSource('HISTORY');
-          setSupabaseStatus(`${mapped.length} ROWS`);
+          applyLoadedHistory(mapped, `${mapped.length} ROWS (${dateStr})`);
+          return true;
         } else {
           setSupabaseStatus('0 ROWS ON DATE');
+          return false;
         }
       }
     } catch (_) {
       setSupabaseStatus('ERR LOADING');
     }
-  }, [pushSample]);
+    return false;
+  }, [mapSupabaseRow, applyLoadedHistory]);
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      const ok = await loadDayFromSupabase('2026-12-02');
+      if (!ok && active) await loadTodayBundledCsv();
+    })();
+    return () => { active = false; };
+  }, [loadDayFromSupabase, loadTodayBundledCsv]);
 
   const handleCsvUpload = useCallback((e) => {
     const file = e.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
     reader.onload = (evt) => {
-      const text = evt.target.result;
-      const lines = text.trim().split('\n');
-      if (lines.length < 2) return;
-      const parsed = [];
-      for (let i = 1; i < lines.length; i++) {
-        const cols = lines[i].split(',');
-        if (cols.length >= 23) {
-          parsed.push({
-            ts: cols[0],
-            vbat_mv: Number(cols[2]),
-            vbat_v: Number(cols[3]),
-            solar_mv: Number(cols[4]),
-            gyro_temp: Number(cols[5]),
-            rtc_temp: Number(cols[6]),
-            ax: Number(cols[7]), ay: Number(cols[8]), az: Number(cols[9]),
-            gx: Number(cols[10]), gy: Number(cols[11]), gz: Number(cols[12]),
-            roll: Number(cols[13]), pitch: Number(cols[14]), yaw: Number(cols[15]),
-            peak_g: Number(cols[16]), vib: Number(cols[17]),
-            lat: Number(cols[18]), lon: Number(cols[19]),
-            spd: Number(cols[20]), alt: Number(cols[21]), crs: Number(cols[22]),
-            sats: Number(cols[23] || 8), fix: Number(cols[24] || 3)
-          });
-        }
-      }
-      if (parsed.length > 0) {
-        setHistoricalRows(parsed);
-        setGpsPoints(parsed.map((m) => [m.lat, m.lon]));
-        setReplayIndex(0);
-        pushSample(parsed[0]);
-        setDataSource('HISTORY');
-      }
+      const parsed = parseCsvText(evt.target.result || '');
+      if (parsed.length > 0) applyLoadedHistory(parsed, `CSV ${parsed.length} PTS`);
     };
     reader.readAsText(file);
-  }, [pushSample]);
+  }, [parseCsvText, applyLoadedHistory]);
 
-  // Replay Scrubbing & Auto-Play Effect
   useEffect(() => {
     if (historicalRows.length > 0 && replayIndex < historicalRows.length) {
       pushSample(historicalRows[replayIndex]);
@@ -457,9 +464,10 @@ export function useTelemetryStream() {
 
   useEffect(() => {
     if (!isPlaying || historicalRows.length === 0) return;
+    const step = historicalRows.length > 1500 ? 4 : 1;
     const id = setInterval(() => {
-      setReplayIndex((idx) => (idx + 1) % historicalRows.length);
-    }, 200);
+      setReplayIndex((idx) => (idx + step) % historicalRows.length);
+    }, 120);
     return () => clearInterval(id);
   }, [isPlaying, historicalRows]);
 
@@ -498,8 +506,6 @@ export function useTelemetryStream() {
     dataSource,
     setDataSource,
     supabaseStatus,
-    simMode,
-    setSimMode,
     tareNow,
     historicalRows,
     replayIndex,
@@ -509,6 +515,7 @@ export function useTelemetryStream() {
     selectedDate,
     setSelectedDate,
     loadDayFromSupabase,
+    loadTodayBundledCsv,
     handleCsvUpload
   };
 }

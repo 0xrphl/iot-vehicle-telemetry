@@ -3,7 +3,7 @@ import { Canvas } from '@react-three/fiber';
 import { OrbitControls, Grid } from '@react-three/drei';
 import { DeltaKartAssembly } from '../assets/kart/DeltaKartAssembly';
 
-export function KartStudioScene({ roll, pitch, yaw, gz, peakG }) {
+export function KartStudioScene({ roll, pitch, yaw, gz, peakG, speedKmh = 0, omegaRads = 0, inaV = 0, currA = 0 }) {
   return (
     <div className="glass-stage">
       <div className="stage-badge">
@@ -31,24 +31,17 @@ export function KartStudioScene({ roll, pitch, yaw, gz, peakG }) {
           fadeDistance={11}
         />
 
-        <DeltaKartAssembly roll={roll} pitch={pitch} yaw={yaw} gz={gz} scale={1.0} />
+        <DeltaKartAssembly roll={roll} pitch={pitch} yaw={yaw} gz={gz} speedKmh={speedKmh} omegaRads={omegaRads} scale={1.0} />
 
         <OrbitControls target={[0, 0.38, 0]} enableDamping dampingFactor={0.06} />
       </Canvas>
 
       <div className="attitude-hud">
         <div className="hud-glass">
-          <div className="lbl">Roll Angle</div>
+          <div className="lbl">Roll / Pitch</div>
           <div>
-            <span className="val">{roll.toFixed(1)}</span>
-            <span className="unit">deg</span>
-          </div>
-        </div>
-        <div className="hud-glass">
-          <div className="lbl">Pitch Angle</div>
-          <div>
-            <span className="val">{pitch.toFixed(1)}</span>
-            <span className="unit">deg</span>
+            <span className="val">{roll.toFixed(1)}°</span>
+            <span className="unit"> / {pitch.toFixed(1)}°</span>
           </div>
         </div>
         <div className="hud-glass">
@@ -59,10 +52,17 @@ export function KartStudioScene({ roll, pitch, yaw, gz, peakG }) {
           </div>
         </div>
         <div className="hud-glass">
-          <div className="lbl">Peak G-Force</div>
+          <div className="lbl">Wheel Speed / θ̇</div>
           <div>
-            <span className="val c-x">{peakG.toFixed(2)}</span>
-            <span className="unit">g</span>
+            <span className="val c-y">{speedKmh.toFixed(1)}</span>
+            <span className="unit"> km/h ({omegaRads.toFixed(1)} r/s)</span>
+          </div>
+        </div>
+        <div className="hud-glass">
+          <div className="lbl">48V Bus / Amps</div>
+          <div>
+            <span className="val c-amber">{inaV.toFixed(1)}V</span>
+            <span className="unit"> · {Math.abs(currA).toFixed(1)}A</span>
           </div>
         </div>
       </div>

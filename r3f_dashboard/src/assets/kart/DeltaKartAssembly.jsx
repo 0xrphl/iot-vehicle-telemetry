@@ -12,7 +12,7 @@ import { KartWheels } from './KartWheels';
  * Complete 30mm Profile Tube Electric Delta-Kart (2 Front Wheels, 1 Rear Wheel)
  * Smoothly interpolates Roll, Pitch, Yaw, and Steering Angle at 60 FPS using R3F useFrame
  */
-export function DeltaKartAssembly({ roll = 0, pitch = 0, yaw = 0, gz = 0, scale = 1 }) {
+export function DeltaKartAssembly({ roll = 0, pitch = 0, yaw = 0, gz = 0, speedKmh = 0, omegaRads = 0, scale = 1 }) {
   const groupRef = useRef();
   const smoothed = useRef({ r: 0, p: 0, y: 0 });
 
@@ -42,7 +42,7 @@ export function DeltaKartAssembly({ roll = 0, pitch = 0, yaw = 0, gz = 0, scale 
       <FrontSuspensionArms />
       <RearSwingarmSubframe />
       <RollCageAndCockpit steerAngle={steerAngle} />
-      <KartWheels steerAngle={steerAngle} />
+      <KartWheels steerAngle={steerAngle} speedKmh={speedKmh} omegaRads={omegaRads} />
     </group>
   );
 }

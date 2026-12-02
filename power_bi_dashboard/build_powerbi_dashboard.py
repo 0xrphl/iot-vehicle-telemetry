@@ -18,6 +18,7 @@ whenever you want a bundled single-file .pbix package.
 
 import csv
 import json
+import shutil
 import sys
 from pathlib import Path
 
@@ -223,6 +224,76 @@ def build_semantic_model(clean_csv_path: Path) -> dict:
     }
 
 
+def _image_visual(name: str, resource_name: str, x: int, y: int, w: int, h: int, z: int, bg_hex: str = "#ffffff") -> dict:
+    cfg = {
+        "name": name,
+        "layouts": [{"id": 0, "position": {"x": x, "y": y, "z": z, "width": w, "height": h, "tabOrder": z}}],
+        "singleVisual": {
+            "visualType": "image",
+            "drillFilterOtherVisuals": True,
+            "objects": {
+                "general": [{
+                    "properties": {
+                        "imageUrl": {
+                            "expr": {
+                                "ResourcePackageItem": {
+                                    "PackageName": "RegisteredResources",
+                                    "PackageType": 1,
+                                    "ItemName": resource_name,
+                                }
+                            }
+                        }
+                    }
+                }],
+                "imageScaling": [{"properties": {"imageScalingType": {"expr": {"Literal": {"Value": "'Fit'"}}}}}],
+            },
+            "vcObjects": {
+                "background": [{"properties": {"show": {"expr": {"Literal": {"Value": "true"}}}, "color": {"solid": {"color": {"expr": {"Literal": {"Value": f"'{bg_hex}'"}}}}}}}],
+                "border": [{"properties": {"show": {"expr": {"Literal": {"Value": "true"}}}, "color": {"solid": {"color": {"expr": {"Literal": {"Value": "'#38bdf8'"}}}}}, "radius": {"expr": {"Literal": {"Value": "8D"}}}}}],
+            },
+        },
+    }
+    return {"x": x, "y": y, "z": z, "width": w, "height": h, "config": json.dumps(cfg), "filters": "[]"}
+
+
+def _textbox_visual(name: str, title_text: str, subtitle_text: str, x: int, y: int, w: int, h: int, z: int) -> dict:
+    cfg = {
+        "name": name,
+        "layouts": [{"id": 0, "position": {"x": x, "y": y, "z": z, "width": w, "height": h, "tabOrder": z}}],
+        "singleVisual": {
+            "visualType": "textbox",
+            "objects": {
+                "general": [{
+                    "properties": {
+                        "paragraphs": [
+                            {"textRuns": [{"value": title_text, "textStyle": {"fontWeight": "bold", "fontSize": "14pt", "color": "#ffffff"}}]},
+                            {"textRuns": [{"value": subtitle_text, "textStyle": {"fontSize": "9.5pt", "color": "#e2e8f0"}}]},
+                        ]
+                    }
+                }]
+            },
+            "vcObjects": {
+                "background": [{"properties": {"show": {"expr": {"Literal": {"Value": "true"}}}, "color": {"solid": {"color": {"expr": {"Literal": {"Value": "'#0f172a'"}}}}}}}],
+                "border": [{"properties": {"show": {"expr": {"Literal": {"Value": "true"}}}, "color": {"solid": {"color": {"expr": {"Literal": {"Value": "'#38bdf8'"}}}}}, "radius": {"expr": {"Literal": {"Value": "8D"}}}}}],
+            },
+        },
+    }
+    return {"x": x, "y": y, "z": z, "width": w, "height": h, "config": json.dumps(cfg), "filters": "[]"}
+
+
+def _page_header(page_tag: str, page_subtitle: str) -> list:
+    return [
+        _image_visual(f"{page_tag}_logo_utp", "logo_utp.png", 16, 10, 128, 56, 100, "#f8fafc"),
+        _textbox_visual(
+            f"{page_tag}_banner",
+            "UTP × COLOMBIA RACING TEAM (CRT) — ELECTRIC DELTA-KART TELEMETRY",
+            page_subtitle,
+            156, 10, 968, 56, 200,
+        ),
+        _image_visual(f"{page_tag}_logo_crt", "logo_crt.png", 1136, 10, 128, 56, 300, "#f8fafc"),
+    ]
+
+
 def _card_visual(name: str, title: str, measure: str, x: int, y: int, w: int, h: int, z: int) -> dict:
     cfg = {
         "name": name,
@@ -235,8 +306,12 @@ def _card_visual(name: str, title: str, measure: str, x: int, y: int, w: int, h:
                 "From": [{"Name": "k", "Entity": "KartTelemetry", "Type": 0}],
                 "Select": [{"Measure": {"Expression": {"SourceRef": {"Source": "k"}}, "Property": measure}, "Name": f"KartTelemetry.{measure}"}],
             },
+            "objects": {
+                "labels": [{"properties": {"color": {"solid": {"color": {"expr": {"Literal": {"Value": "'#ffffff'"}}}}}, "fontSize": {"expr": {"Literal": {"Value": "20D"}}}}}],
+                "categoryLabels": [{"properties": {"show": {"expr": {"Literal": {"Value": "true"}}}, "color": {"solid": {"color": {"expr": {"Literal": {"Value": "'#e2e8f0'"}}}}}}}],
+            },
             "vcObjects": {
-                "title": [{"properties": {"show": {"expr": {"Literal": {"Value": "true"}}}, "text": {"expr": {"Literal": {"Value": f"'{title}'"}}}}}],
+                "title": [{"properties": {"show": {"expr": {"Literal": {"Value": "true"}}}, "text": {"expr": {"Literal": {"Value": f"'{title}'"}}}, "fontColor": {"solid": {"color": {"expr": {"Literal": {"Value": "'#ffffff'"}}}}}}}],
                 "background": [{"properties": {"color": {"solid": {"color": {"expr": {"Literal": {"Value": "'#1e293b'"}}}}}}}],
                 "border": [{"properties": {"show": {"expr": {"Literal": {"Value": "true"}}}, "color": {"solid": {"color": {"expr": {"Literal": {"Value": "'#38bdf8'"}}}}}, "radius": {"expr": {"Literal": {"Value": "8D"}}}}}],
             },
@@ -245,7 +320,7 @@ def _card_visual(name: str, title: str, measure: str, x: int, y: int, w: int, h:
     return {"x": x, "y": y, "z": z, "width": w, "height": h, "config": json.dumps(cfg), "filters": "[]"}
 
 
-def _line_visual(name: str, title: str, x_col: str, y_cols: list, x: int, y: int, w: int, h: int, z: int) -> dict:
+def _line_visual(name: str, title: str, x_col: str, y_cols: list, x: int, y: int, w: int, h: int, z: int, vtype: str = "lineChart") -> dict:
     selects = [{"Column": {"Expression": {"SourceRef": {"Source": "k"}}, "Property": x_col}, "Name": f"KartTelemetry.{x_col}"}]
     y_proj = []
     for col in y_cols:
@@ -255,15 +330,74 @@ def _line_visual(name: str, title: str, x_col: str, y_cols: list, x: int, y: int
         "name": name,
         "layouts": [{"id": 0, "position": {"x": x, "y": y, "z": z, "width": w, "height": h, "tabOrder": z}}],
         "singleVisual": {
-            "visualType": "lineChart",
+            "visualType": vtype,
             "projections": {"Category": [{"queryRef": f"KartTelemetry.{x_col}"}], "Y": y_proj},
             "prototypeQuery": {
                 "Version": 2,
                 "From": [{"Name": "k", "Entity": "KartTelemetry", "Type": 0}],
                 "Select": selects,
             },
+            "objects": {
+                "categoryAxis": [{"properties": {"labelColor": {"solid": {"color": {"expr": {"Literal": {"Value": "'#f8fafc'"}}}}}, "titleColor": {"solid": {"color": {"expr": {"Literal": {"Value": "'#ffffff'"}}}}}}}],
+                "valueAxis": [{"properties": {"labelColor": {"solid": {"color": {"expr": {"Literal": {"Value": "'#f8fafc'"}}}}}, "titleColor": {"solid": {"color": {"expr": {"Literal": {"Value": "'#ffffff'"}}}}}}}],
+                "legend": [{"properties": {"show": {"expr": {"Literal": {"Value": "true"}}}, "labelColor": {"solid": {"color": {"expr": {"Literal": {"Value": "'#ffffff'"}}}}}}}],
+            },
             "vcObjects": {
-                "title": [{"properties": {"show": {"expr": {"Literal": {"Value": "true"}}}, "text": {"expr": {"Literal": {"Value": f"'{title}'"}}}}}],
+                "title": [{"properties": {"show": {"expr": {"Literal": {"Value": "true"}}}, "text": {"expr": {"Literal": {"Value": f"'{title}'"}}}, "fontColor": {"solid": {"color": {"expr": {"Literal": {"Value": "'#ffffff'"}}}}}}}],
+                "background": [{"properties": {"color": {"solid": {"color": {"expr": {"Literal": {"Value": "'#0f172a'"}}}}}}}],
+                "border": [{"properties": {"show": {"expr": {"Literal": {"Value": "true"}}}, "color": {"solid": {"color": {"expr": {"Literal": {"Value": "'#334155'"}}}}}, "radius": {"expr": {"Literal": {"Value": "8D"}}}}}],
+            },
+        },
+    }
+    return {"x": x, "y": y, "z": z, "width": w, "height": h, "config": json.dumps(cfg), "filters": "[]"}
+
+
+def _scatter_visual(name: str, title: str, x_col: str, y_col: str, x: int, y: int, w: int, h: int, z: int) -> dict:
+    cfg = {
+        "name": name,
+        "layouts": [{"id": 0, "position": {"x": x, "y": y, "z": z, "width": w, "height": h, "tabOrder": z}}],
+        "singleVisual": {
+            "visualType": "scatterChart",
+            "projections": {
+                "Details": [{"queryRef": "KartTelemetry.row_id"}],
+                "X": [{"queryRef": f"Avg(KartTelemetry.{x_col})"}],
+                "Y": [{"queryRef": f"Avg(KartTelemetry.{y_col})"}],
+            },
+            "prototypeQuery": {
+                "Version": 2,
+                "From": [{"Name": "k", "Entity": "KartTelemetry", "Type": 0}],
+                "Select": [
+                    {"Column": {"Expression": {"SourceRef": {"Source": "k"}}, "Property": "row_id"}, "Name": "KartTelemetry.row_id"},
+                    {"Aggregation": {"Expression": {"Column": {"Expression": {"SourceRef": {"Source": "k"}}, "Property": x_col}}, "Function": 1}, "Name": f"Avg(KartTelemetry.{x_col})"},
+                    {"Aggregation": {"Expression": {"Column": {"Expression": {"SourceRef": {"Source": "k"}}, "Property": y_col}}, "Function": 1}, "Name": f"Avg(KartTelemetry.{y_col})"},
+                ],
+            },
+            "vcObjects": {
+                "title": [{"properties": {"show": {"expr": {"Literal": {"Value": "true"}}}, "text": {"expr": {"Literal": {"Value": f"'{title}'"}}}, "fontColor": {"solid": {"color": {"expr": {"Literal": {"Value": "'#ffffff'"}}}}}}}],
+                "background": [{"properties": {"color": {"solid": {"color": {"expr": {"Literal": {"Value": "'#0f172a'"}}}}}}}],
+                "border": [{"properties": {"show": {"expr": {"Literal": {"Value": "true"}}}, "color": {"solid": {"color": {"expr": {"Literal": {"Value": "'#334155'"}}}}}, "radius": {"expr": {"Literal": {"Value": "8D"}}}}}],
+            },
+        },
+    }
+    return {"x": x, "y": y, "z": z, "width": w, "height": h, "config": json.dumps(cfg), "filters": "[]"}
+
+
+def _table_visual(name: str, title: str, cols: list, x: int, y: int, w: int, h: int, z: int) -> dict:
+    proj = [{"queryRef": f"KartTelemetry.{c}"} for c in cols]
+    selects = [{"Column": {"Expression": {"SourceRef": {"Source": "k"}}, "Property": c}, "Name": f"KartTelemetry.{c}"} for c in cols]
+    cfg = {
+        "name": name,
+        "layouts": [{"id": 0, "position": {"x": x, "y": y, "z": z, "width": w, "height": h, "tabOrder": z}}],
+        "singleVisual": {
+            "visualType": "tableEx",
+            "projections": {"Values": proj},
+            "prototypeQuery": {
+                "Version": 2,
+                "From": [{"Name": "k", "Entity": "KartTelemetry", "Type": 0}],
+                "Select": selects,
+            },
+            "vcObjects": {
+                "title": [{"properties": {"show": {"expr": {"Literal": {"Value": "true"}}}, "text": {"expr": {"Literal": {"Value": f"'{title}'"}}}, "fontColor": {"solid": {"color": {"expr": {"Literal": {"Value": "'#ffffff'"}}}}}}}],
                 "background": [{"properties": {"color": {"solid": {"color": {"expr": {"Literal": {"Value": "'#0f172a'"}}}}}}}],
                 "border": [{"properties": {"show": {"expr": {"Literal": {"Value": "true"}}}, "color": {"solid": {"color": {"expr": {"Literal": {"Value": "'#334155'"}}}}}, "radius": {"expr": {"Literal": {"Value": "8D"}}}}}],
             },
@@ -302,34 +436,45 @@ def _map_visual(name: str, title: str, x: int, y: int, w: int, h: int, z: int) -
 
 
 def build_report_json() -> dict:
-    page1_visuals = [
-        _card_visual("kpi_vbus", "Avg 48V Bus Voltage", "Avg 48V Bus Voltage (V)", 20, 20, 235, 110, 1000),
-        _card_visual("kpi_curr", "Peak ESP-NOW Current", "Peak ESP-NOW Current (A)", 270, 20, 235, 110, 2000),
-        _card_visual("kpi_pwr", "Peak Traction Power", "Peak Traction Power (W)", 520, 20, 235, 110, 3000),
-        _card_visual("kpi_wh", "Total Energy Used", "Total Energy Used (Wh)", 770, 20, 235, 110, 4000),
-        _card_visual("kpi_dur", "Session Duration", "Session Duration (min)", 1020, 20, 240, 110, 5000),
-        _line_visual("ch_vbus", "48V DC Traction Bus Voltage (INA228) over Time", "elapsed_sec", ["ina_bus_v"], 20, 148, 610, 270, 6000),
-        _line_visual("ch_curr", "Remote ESP-NOW Current (ACS758) & Power (W)", "elapsed_sec", ["abs_current_a", "traction_power_w"], 650, 148, 610, 270, 7000),
-        _line_visual("ch_energy", "Cumulative Traction Energy (Wh) & 18650 VBAT (V)", "elapsed_sec", ["cumulative_energy_wh", "vbat_v"], 20, 434, 1240, 266, 8000),
+    p1 = _page_header("p1", "Page 1: 48V DC Traction Powertrain (INA228), Remote ESP-NOW Current (ACS758) & Energy KPIs") + [
+        _card_visual("kpi_vbus", "Avg 48V Bus (V)", "Avg 48V Bus Voltage (V)", 16, 76, 196, 86, 1000),
+        _card_visual("kpi_vmin", "Min Voltage Sag", "Min 48V Bus Voltage (V)", 224, 76, 196, 86, 1500),
+        _card_visual("kpi_curr", "Peak ESP-NOW Amps", "Peak ESP-NOW Current (A)", 432, 76, 196, 86, 2000),
+        _card_visual("kpi_pwr", "Peak Power (W)", "Peak Traction Power (W)", 640, 76, 196, 86, 3000),
+        _card_visual("kpi_wh", "Total Energy (Wh)", "Total Energy Used (Wh)", 848, 76, 196, 86, 4000),
+        _card_visual("kpi_dur", "Duration (min)", "Session Duration (min)", 1056, 76, 208, 86, 5000),
+        _line_visual("ch_vbus", "48V DC Traction Bus Voltage (INA228) vs Time", "elapsed_sec", ["ina_bus_v"], 16, 174, 616, 256, 6000),
+        _line_visual("ch_curr", "Remote ESP-NOW Current (A) & Traction Power (W)", "elapsed_sec", ["abs_current_a", "traction_power_w"], 648, 174, 616, 256, 7000),
+        _line_visual("ch_energy", "Cumulative Traction Energy (Wh) & 18650 VBAT (V)", "elapsed_sec", ["cumulative_energy_wh", "vbat_v"], 16, 442, 616, 264, 8000, "areaChart"),
+        _scatter_visual("sc_pwr_spd", "Traction Power (W) vs Wheel Speed (km/h)", "espnow_vel_kmh", "traction_power_w", 648, 442, 616, 264, 9000),
     ]
-    page2_visuals = [
-        _card_visual("kpi_wspd", "Max Wheel Speed (ESP-NOW)", "Max Wheel Speed (km/h)", 20, 20, 300, 110, 1000),
-        _card_visual("kpi_gspd", "Max GNSS Speed", "Max GNSS Speed (km/h)", 335, 20, 300, 110, 2000),
-        _card_visual("kpi_omega", "Max Angular Vel (Theta-Dot)", "Max Angular Vel ThetaDot (rad/s)", 650, 20, 300, 110, 3000),
-        _card_visual("kpi_gps", "Valid 3D GPS Fix %", "Valid GPS Fix (%)", 965, 20, 295, 110, 4000),
-        _line_visual("ch_spd", "Wheel Speed (Node 2) vs GNSS Speed (km/h)", "elapsed_sec", ["espnow_vel_kmh", "speed_kmh"], 20, 148, 610, 268, 5000),
-        _line_visual("ch_omega", "Wheel Angular Velocity Theta-Dot (rad/s)", "elapsed_sec", ["espnow_omega_rads"], 20, 432, 610, 268, 6000),
-        _map_visual("map_track", "Electric Delta-Kart GNSS Track (UTP)", 650, 148, 610, 552, 7000),
+    p2 = _page_header("p2", "Page 2: Remote ESP-NOW Wheel Speed (Node 2 B8:BB:11:58:B6:48), Theta-Dot & UTP GNSS Track") + [
+        _card_visual("kpi_wspd", "Max Wheel Speed (Node 2)", "Max Wheel Speed (km/h)", 16, 76, 300, 86, 1000),
+        _card_visual("kpi_gspd", "Max GNSS Speed", "Max GNSS Speed (km/h)", 332, 76, 300, 86, 2000),
+        _card_visual("kpi_omega", "Max Angular Vel Theta-Dot", "Max Angular Vel ThetaDot (rad/s)", 648, 76, 300, 86, 3000),
+        _card_visual("kpi_gps", "Valid 3D GPS Fix %", "Valid GPS Fix (%)", 964, 76, 300, 86, 4000),
+        _line_visual("ch_spd", "Wheel Speed (Node 2) vs Multi-GNSS Speed (km/h)", "elapsed_sec", ["espnow_vel_kmh", "speed_kmh"], 16, 174, 616, 170, 5000),
+        _line_visual("ch_omega", "Angular Velocity Theta-Dot (rad/s) & Theta (deg)", "elapsed_sec", ["espnow_omega_rads", "espnow_theta_deg"], 16, 356, 616, 170, 6000),
+        _line_visual("ch_sats", "Multi-GNSS Satellites Locked vs HDOP Precision", "elapsed_sec", ["sats", "hdop"], 16, 538, 616, 168, 6500),
+        _map_visual("map_track", "Electric Delta-Kart Live GNSS Track — UTP Pereira", 648, 174, 616, 532, 7000),
     ]
-    page3_visuals = [
-        _card_visual("kpi_ctrl_t", "Peak Controller Temp (DS18B20)", "Peak Controller Temp (C)", 20, 20, 300, 110, 1000),
-        _card_visual("kpi_sht_t", "Avg Ambient Temp (SHT31 -1.5C)", "Avg Ambient Temp Cal (C)", 335, 20, 300, 110, 2000),
-        _card_visual("kpi_rh", "Avg Relative Humidity", "Avg Humidity (%RH)", 650, 20, 300, 110, 3000),
-        _card_visual("kpi_g", "Peak G-Force (BMI160)", "Peak G-Force (G)", 965, 20, 295, 110, 4000),
-        _line_visual("ch_therm", "Thermal Profile: Controller DS18B20 vs SHT31 Calibrated & RTC (C)", "elapsed_sec", ["ds18_ctrl_c", "sht_temp_cal_c", "rtc_temp_c"], 20, 148, 1240, 268, 5000),
-        _line_visual("ch_imu", "IMU Dynamics: Roll / Pitch (deg) & Vibration RMS", "elapsed_sec", ["roll", "pitch", "peak_g"], 20, 432, 1240, 268, 6000),
+    p3 = _page_header("p3", "Page 3: Thermal Profile (DS18B20 + SHT31 -1.5C Calibrated + RTC) & BMI160 IMU Dynamics") + [
+        _card_visual("kpi_ctrl_t", "Peak Controller Temp (DS18B20)", "Peak Controller Temp (C)", 16, 76, 300, 86, 1000),
+        _card_visual("kpi_sht_t", "Avg Ambient Temp (SHT31 -1.5C)", "Avg Ambient Temp Cal (C)", 332, 76, 300, 86, 2000),
+        _card_visual("kpi_rh", "Avg Relative Humidity (%RH)", "Avg Humidity (%RH)", 648, 76, 300, 86, 3000),
+        _card_visual("kpi_g", "Peak G-Force (BMI160)", "Peak G-Force (G)", 964, 76, 300, 86, 4000),
+        _line_visual("ch_therm", "Thermal Curve: DS18B20 vs SHT31 (-1.5C), RTC & Gyro (C)", "elapsed_sec", ["ds18_ctrl_c", "sht_temp_cal_c", "rtc_temp_c", "gyro_temp_c"], 16, 174, 616, 256, 5000),
+        _line_visual("ch_hum", "SHT31 Relative Humidity (%RH) & Dew Point (C)", "elapsed_sec", ["sht_hum_rh", "dew_point_c"], 648, 174, 616, 256, 5500),
+        _line_visual("ch_imu", "BMI160 Chassis Attitude: Roll & Pitch (deg)", "elapsed_sec", ["roll", "pitch"], 16, 442, 616, 264, 6000),
+        _line_visual("ch_g", "Chassis Dynamics: Peak G-Force & Vibration RMS (g)", "elapsed_sec", ["peak_g", "vib_rms"], 648, 442, 616, 264, 6500),
     ]
-
+    p4 = _page_header("p4", "Page 4: Full Cleaned Telemetry Log Table & Sensor Diagnostics (4,485 Samples @ ~5 Hz)") + [
+        _table_visual(
+            "tbl_all", "Cleaned SD-Card Telemetry Samples (All Key Subsystems)",
+            ["rtc_ts", "elapsed_sec", "ina_bus_v", "abs_current_a", "traction_power_w", "cumulative_energy_wh", "espnow_vel_kmh", "espnow_omega_rads", "ds18_ctrl_c", "sht_temp_cal_c", "sht_hum_rh", "sats", "gps_fix"],
+            16, 78, 1248, 628, 1000,
+        ),
+    ]
     return {
         "config": json.dumps({
             "version": "5.55",
@@ -340,20 +485,23 @@ def build_report_json() -> dict:
             "activeSectionIndex": 0,
         }),
         "layoutOptimization": 0,
-        "resourcePackages": [
-            {
-                "resourcePackage": {
-                    "disabled": False,
-                    "items": [{"name": "KartDarkTheme.json", "path": "KartDarkTheme.json", "type": 201}],
-                    "name": "RegisteredResources",
-                    "type": 1,
-                }
+        "resourcePackages": [{
+            "resourcePackage": {
+                "disabled": False,
+                "items": [
+                    {"name": "KartDarkTheme.json", "path": "KartDarkTheme.json", "type": 201},
+                    {"name": "logo_utp.png", "path": "logo_utp.png", "type": 100},
+                    {"name": "logo_crt.png", "path": "logo_crt.png", "type": 100},
+                ],
+                "name": "RegisteredResources",
+                "type": 1,
             }
-        ],
+        }],
         "sections": [
-            {"displayName": "Powertrain & Executive KPIs", "displayOption": 1, "height": 720, "width": 1280, "name": "PowertrainPage", "ordinal": 0, "visualContainers": page1_visuals},
-            {"displayName": "Speed, Theta-Dot & GPS Track", "displayOption": 1, "height": 720, "width": 1280, "name": "SpeedGpsPage", "ordinal": 1, "visualContainers": page2_visuals},
-            {"displayName": "Thermal & IMU Dynamics", "displayOption": 1, "height": 720, "width": 1280, "name": "ThermalImuPage", "ordinal": 2, "visualContainers": page3_visuals},
+            {"displayName": "1. Powertrain & KPIs", "displayOption": 1, "height": 720, "width": 1280, "name": "PowertrainPage", "ordinal": 0, "visualContainers": p1},
+            {"displayName": "2. Speed, Theta-Dot & GPS", "displayOption": 1, "height": 720, "width": 1280, "name": "SpeedGpsPage", "ordinal": 1, "visualContainers": p2},
+            {"displayName": "3. Thermal & IMU", "displayOption": 1, "height": 720, "width": 1280, "name": "ThermalImuPage", "ordinal": 2, "visualContainers": p3},
+            {"displayName": "4. Telemetry Table", "displayOption": 1, "height": 720, "width": 1280, "name": "TelemetryTablePage", "ordinal": 3, "visualContainers": p4},
         ],
     }
 
@@ -361,6 +509,46 @@ def build_report_json() -> dict:
 def write_json(path: Path, payload: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def build_dark_theme() -> dict:
+    white = {"solid": {"color": "#ffffff"}}
+    soft_white = {"solid": {"color": "#f8fafc"}}
+    dark_card = {"solid": {"color": "#0f172a"}}
+    return {
+        "name": "KartDarkTheme",
+        "dataColors": ["#38bdf8", "#f59e0b", "#10b981", "#ec4899", "#a855f7", "#ef4444", "#06b6d4", "#eab308"],
+        "background": "#0b1120",
+        "foreground": "#ffffff",
+        "tableAccent": "#38bdf8",
+        "textClasses": {
+            "callout": {"fontSize": 22, "fontFace": "Segoe UI Semibold", "color": "#ffffff"},
+            "title": {"fontSize": 12, "fontFace": "Segoe UI Bold", "color": "#ffffff"},
+            "header": {"fontSize": 11, "fontFace": "Segoe UI Semibold", "color": "#ffffff"},
+            "label": {"fontSize": 10, "fontFace": "Segoe UI", "color": "#f8fafc"},
+        },
+        "visualStyles": {
+            "*": {
+                "*": {
+                    "background": [{"color": dark_card, "transparency": 0}],
+                    "title": [{"show": True, "fontColor": white}],
+                    "categoryAxis": [{"labelColor": soft_white, "titleColor": white}],
+                    "valueAxis": [{"labelColor": soft_white, "titleColor": white}],
+                    "legend": [{"show": True, "labelColor": white, "titleColor": white}],
+                    "labels": [{"color": white}],
+                }
+            },
+            "page": {"*": {"background": [{"color": {"solid": {"color": "#0b1120"}}, "transparency": 0}]}},
+            "card": {"*": {"labels": [{"color": white}], "categoryLabels": [{"color": soft_white}]}},
+            "tableEx": {
+                "*": {
+                    "columnHeaders": [{"fontColor": white, "backColor": {"solid": {"color": "#1e293b"}}}],
+                    "values": [{"fontColorPrimary": soft_white, "backColorPrimary": dark_card, "fontColorSecondary": soft_white, "backColorSecondary": {"solid": {"color": "#111827"}}}],
+                    "total": [{"fontColor": white, "backColor": {"solid": {"color": "#1e293b"}}}],
+                }
+            },
+        },
+    }
 
 
 def main() -> None:
@@ -374,6 +562,13 @@ def main() -> None:
     pbip_name = "Kart_Telemetry_Dashboard"
     model_dir = pbi_dir / f"{pbip_name}.SemanticModel"
     report_dir = pbi_dir / f"{pbip_name}.Report"
+    res_dir = report_dir / "StaticResources" / "RegisteredResources"
+    res_dir.mkdir(parents=True, exist_ok=True)
+
+    for logo in ("logo_utp.png", "logo_crt.png"):
+        src_logo = pbi_dir / "assets" / logo
+        if src_logo.exists():
+            shutil.copy2(src_logo, res_dir / logo)
 
     write_json(pbi_dir / f"{pbip_name}.pbip", {
         "version": "1.0",
@@ -386,15 +581,9 @@ def main() -> None:
         "version": "1.0",
         "datasetReference": {"byPath": {"path": f"../{pbip_name}.SemanticModel"}, "byConnection": None},
     })
-    write_json(report_dir / "StaticResources" / "RegisteredResources" / "KartDarkTheme.json", {
-        "name": "KartDarkTheme",
-        "dataColors": ["#38bdf8", "#f59e0b", "#10b981", "#ec4899", "#a855f7", "#ef4444", "#06b6d4", "#eab308"],
-        "background": "#0b1120",
-        "foreground": "#f8fafc",
-        "tableAccent": "#38bdf8",
-    })
+    write_json(res_dir / "KartDarkTheme.json", build_dark_theme())
     write_json(report_dir / "report.json", build_report_json())
-    print(f"[PBIP] Generated editable Power BI Project at: {pbi_dir / (pbip_name + '.pbip')}")
+    print(f"[PBIP] Generated 4-page dark/white-font Power BI Project with UTP+CRT logos at: {pbi_dir / (pbip_name + '.pbip')}")
 
 
 if __name__ == "__main__":

@@ -56,8 +56,6 @@ export default function App() {
     dataSource,
     setDataSource,
     supabaseStatus,
-    simMode,
-    setSimMode,
     tareNow,
     historicalRows,
     replayIndex,
@@ -67,6 +65,7 @@ export default function App() {
     selectedDate,
     setSelectedDate,
     loadDayFromSupabase,
+    loadTodayBundledCsv,
     handleCsvUpload
   } = useTelemetryStream();
 
@@ -75,7 +74,11 @@ export default function App() {
       {isStandalone && <StandaloneTopBar lang={lang} onChangeLang={changeLang} />}
       <header>
         <div className="brand">
-          <span className="badge-sota">REACT THREE FIBER + LEAFLET</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', background: '#f8fafc', padding: '2px 7px', borderRadius: '6px', border: '1px solid rgba(56,189,248,0.4)' }}>
+            <img src="./images/logo_utp.png" alt="UTP" style={{ height: '22px', width: 'auto', objectFit: 'contain' }} />
+            <span style={{ color: '#94a3b8', fontWeight: 800, fontSize: '11px' }}>×</span>
+            <img src="./images/logo_crt.png" alt="CRT" style={{ height: '22px', width: 'auto', objectFit: 'contain' }} />
+          </div>
           <span className="brand-title">
             {lang === 'es' ? 'Telemetría SOTA Delta-Kart Eléctrico' : 'Electric Delta-Kart SOTA Telemetry'}
           </span>
@@ -157,12 +160,6 @@ export default function App() {
             </button>
           </div>
 
-          <button
-            className={`btn ${simMode ? 'active' : ''}`}
-            onClick={() => setSimMode((s) => !s)}
-          >
-            {simMode ? (lang === 'es' ? 'DETENER SIM' : 'STOP SIM') : 'DEMO'}
-          </button>
           <button className="btn" style={{ background: '#0284c7', color: '#fff' }} onClick={fixZeroPlane}>
             {lang === 'es' ? '⊕ FIJAR PLANO 0°–360°' : '⊕ FIX ZERO PLANE (0°–360°)'}
           </button>
@@ -173,23 +170,53 @@ export default function App() {
       </header>
 
       {activeView === 'VIEW_1' && (
-        <div id="workspace">
-          <KartStudioScene
-            roll={netRoll}
-            pitch={netPitch}
-            yaw={netYaw}
-            gz={telemetry.gz}
-            peakG={telemetry.peak_g}
-          />
-          <DarkLeafletMapWithKart
-            telemetry={telemetry}
-            gpsPoints={gpsPoints}
-            roll={netRoll}
-            pitch={netPitch}
-            yaw={netYaw}
-          />
-          <TelemetrySidebar telemetry={telemetry} history={history} hz={hz} bist={bist} />
-        </div>
+        <>
+          <div id="workspace">
+            <KartStudioScene
+              roll={netRoll}
+              pitch={netPitch}
+              yaw={netYaw}
+              gz={telemetry.gz}
+              peakG={telemetry.peak_g}
+              speedKmh={telemetry.espnow_vel_kmh || telemetry.spd || 0}
+              omegaRads={telemetry.espnow_omega || 0}
+              inaV={telemetry.ina_v || 0}
+              currA={telemetry.espnow_curr_a || 0}
+            />
+            <DarkLeafletMapWithKart
+              telemetry={telemetry}
+              gpsPoints={gpsPoints}
+              roll={netRoll}
+              pitch={netPitch}
+              yaw={netYaw}
+            />
+            <TelemetrySidebar telemetry={telemetry} history={history} hz={hz} bist={bist} />
+          </div>
+          {historicalRows.length > 0 && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '5px 14px', background: 'rgba(15,23,42,0.95)', borderTop: '1px solid rgba(56,189,248,0.28)', fontSize: '11px' }}>
+              <button className="btn active" style={{ padding: '3px 10px', fontSize: '10px' }} onClick={() => setIsPlaying((p) => !p)}>
+                {isPlaying ? '⏸ PAUSE' : '▶ PLAY'}
+              </button>
+              <button className="btn" style={{ padding: '3px 9px', fontSize: '10px' }} onClick={() => loadDayFromSupabase(selectedDate)}>
+                SUPABASE {selectedDate}
+              </button>
+              <button className="btn" style={{ padding: '3px 9px', fontSize: '10px' }} onClick={loadTodayBundledCsv}>
+                SD CSV (4,485 PTS)
+              </button>
+              <input
+                type="range"
+                min={0}
+                max={Math.max(0, historicalRows.length - 1)}
+                value={replayIndex}
+                onChange={(e) => setReplayIndex(Number(e.target.value))}
+                style={{ flex: 1, accentColor: '#38bdf8' }}
+              />
+              <span style={{ color: '#67e8f9', fontFamily: 'monospace', fontWeight: 700 }}>
+                {replayIndex + 1} / {historicalRows.length} · {telemetry.ts}
+              </span>
+            </div>
+          )}
+        </>
       )}
 
       {activeView === 'VIEW_2' && (
@@ -204,6 +231,7 @@ export default function App() {
           selectedDate={selectedDate}
           setSelectedDate={setSelectedDate}
           loadDayFromSupabase={loadDayFromSupabase}
+          loadTodayBundledCsv={loadTodayBundledCsv}
           handleCsvUpload={handleCsvUpload}
         />
       )}

@@ -56,20 +56,20 @@ export function TelemetrySidebar({ telemetry, history, hz, bist }) {
         <div className="grid-3" style={{ marginBottom: '6px' }}>
           <div className="pill">
             <div className="k">INA228 Bus V</div>
-            <div className="v c-amber">{telemetry.ina_ok ? `${(telemetry.ina_v || 0).toFixed(3)} V` : 'NO ACK'}</div>
+            <div className="v c-amber">{telemetry.ina_ok ? `${(telemetry.ina_v || 0).toFixed(2)} V` : 'NO ACK'}</div>
           </div>
           <div className="pill">
-            <div className="k">INA Current / W</div>
-            <div className="v c-z">{(telemetry.ina_a || 0).toFixed(2)}A / {(telemetry.ina_w || 0).toFixed(1)}W</div>
+            <div className="k">Power / Energy</div>
+            <div className="v c-z">{((telemetry.ina_v || 0) * Math.abs(telemetry.espnow_curr_a || telemetry.ina_a || 0)).toFixed(0)}W / {(telemetry.ina_wh || 0).toFixed(1)}Wh</div>
           </div>
           <div className="pill">
-            <div className="k">DS18B20 Ctrl</div>
-            <div className="v c-y">{telemetry.ds18_ok ? `${(telemetry.ds18_ctrl || 0).toFixed(2)} °C` : 'OPEN'}</div>
+            <div className="k">DS18 Ctrl / Mot</div>
+            <div className="v c-y">{telemetry.ds18_ok ? `${(telemetry.ds18_ctrl || 0).toFixed(1)}° / ${(telemetry.ds18_mot || 0).toFixed(1)}°` : 'OPEN'}</div>
           </div>
         </div>
         <div className="grid-3">
           <div className="pill">
-            <div className="k">SHT31 Temp</div>
+            <div className="k">SHT31 (-1.5°C)</div>
             <div className="v c-y">{telemetry.sht_ok ? `${(telemetry.sht_temp || 0).toFixed(2)} °C` : '--'}</div>
           </div>
           <div className="pill">
@@ -77,8 +77,8 @@ export function TelemetrySidebar({ telemetry, history, hz, bist }) {
             <div className="v c-z">{telemetry.sht_ok ? `${(telemetry.sht_hum || 0).toFixed(1)} %` : '--'}</div>
           </div>
           <div className="pill">
-            <div className="k">Dew Point</div>
-            <div className="v c-purple">{telemetry.sht_ok ? `${(telemetry.dew_point || 0).toFixed(1)} °C` : '--'}</div>
+            <div className="k">Dew / GNSS HDOP</div>
+            <div className="v c-purple">{telemetry.sht_ok ? `${(telemetry.dew_point || 0).toFixed(1)}°` : '--'} · {(telemetry.hdop ?? 99.9).toFixed(1)}</div>
           </div>
         </div>
       </div>
@@ -87,7 +87,7 @@ export function TelemetrySidebar({ telemetry, history, hz, bist }) {
       <div className="glass-card">
         <div className="card-hdr">
           <span>ESP-NOW 2-Node (Curr + Vel / θ̇)</span>
-          <span style={{ color: '#38bdf8' }}>Ch{telemetry.espnow_ch || 1}</span>
+          <span style={{ color: '#38bdf8' }}>RX {telemetry.espnow_rx_mac || '28:84:85:38:CB:C4'} · Ch{telemetry.espnow_ch || 1}</span>
         </div>
         <div className="grid-3">
           <div className="pill">
