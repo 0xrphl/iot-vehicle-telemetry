@@ -159,7 +159,16 @@ header {
 .leaflet-tile {
   filter: brightness(0.65) invert(1) contrast(3.2) hue-rotate(200deg) saturate(0.35);
 }
-.r3f-map-overlay { width: 100%; height: 100%; position: absolute; top: 0; left: 0; z-index: 10; pointer-events: none; }
+.r3f-map-overlay,
+.r3f-map-overlay * {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 10;
+  pointer-events: none !important;
+}
 .leaflet-container { background: #090d16 !important; }
 .leaflet-control-attribution { display: none !important; }
 .leaflet-top.leaflet-right { top: 44px; right: 6px; z-index: 25; }

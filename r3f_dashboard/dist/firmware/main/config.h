@@ -258,10 +258,10 @@ struct KartTelemetry {
     bool     gnssPowered      = false;
     uint8_t  lteRegStatus     = 0;
     int16_t  lteCsq           = 99;
-    double   lat              = UTP_REF_LAT;
-    double   lon              = UTP_REF_LON;
+    double   lat              = 0.0;       // 0.0 until real GNSS 2D/3D fix (never log hardcoded boot UTP coords)
+    double   lon              = 0.0;
     float    speedKmh         = 0.0f;
-    float    altM             = UTP_REF_ALT_M;
+    float    altM             = 0.0f;
     float    courseDeg        = 0.0f;
     uint8_t  satellites       = 0;
     uint8_t  satsInView       = 0;

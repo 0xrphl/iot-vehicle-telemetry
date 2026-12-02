@@ -59,3 +59,23 @@ $$\vec{v} = \hat{u}_{\text{static}} \times \hat{k} = (u_y, -u_x, 0)^T, \quad s =
 $$\vec{a}_{\text{veh}} = R_{\text{mount}} \cdot \vec{a}_{\text{sensor}}, \qquad \text{roll}_{\text{veh}} = \operatorname{atan2}(a_{y,\text{veh}}, a_{z,\text{veh}}), \qquad \text{pitch}_{\text{veh}} = \operatorname{atan2}\!\left(-a_{x,\text{veh}}, \sqrt{a_{y,\text{veh}}^2 + a_{z,\text{veh}}^2}\right)$$
 
 **Verified Result:** At static horizontal rest, $\vec{a}_{\text{veh}} = (0.000,\; 0.000,\; +1.063)\,g \implies \mathbf{\text{roll} = 0.0^\circ,\; \text{pitch} = 0.0^\circ}$, rendering the 3D Electric Delta-Kart upright while preserving real dynamic cornering/pitching tilt.
+
+---
+
+## 3. Z-Plane Forward Axis Alignment (GPS Velocity Vector), Gyro Drift & Sensor Delay Audit
+
+### 3.1 Static Gyroscope Bias & Elimination of Yaw Spin
+Across the `3,761` static horizontal rows of `data/kart_session_0569.csv`:
+- **Static Gyro Bias:** $\bar{g}_x = -0.898\,^\circ/\text{s}$, $\bar{g}_y = -0.299\,^\circ/\text{s}$, **$\bar{g}_z = +0.316\,^\circ/\text{s}$**.
+- Integrating raw $g_z$ without zero-velocity lock caused the 3D kart to continuously spin $360^\circ$ every ~19 minutes while parked.
+- **Z-Plane Forward Azimuth ($\psi_0$):** Across `114` positive longitudinal acceleration events ($\frac{dv_{\text{GNSS}}}{dt} > 0.8\,\text{km/h/s}$ and $v_{\text{wheel}} > 1.5\,\text{km/h}$), the mean horizontal acceleration vector in the Rodrigues-decomposed Z-plane is $(\bar{a}_{x,\text{veh}}, \bar{a}_{y,\text{veh}}) = (+0.0114\,g,\; +0.0073\,g)$, yielding a Z-plane forward-axis angle of **$\psi_0 = \operatorname{atan2}(0.0073, 0.0114) = +32.83^\circ$**.
+- **Dashboard Heading Lock:** `useTelemetryStream.js` now locks the 3D kart's yaw to the true **GPS velocity bearing** ($\operatorname{atan2}(\Delta\lambda \cos\phi, \Delta\phi)$ / `course_deg`) when moving ($v > 0.6\,\text{km/h}$) and freezes heading when stationary.
+
+### 3.2 Cross-Correlation Time-Delay & Physical Validity of Speed, Voltage & Current
+
+| Signal Pair | Lag-0 Pearson $r$ | Peak Cross-Correlation $r$ | Optimal Lag $\tau$ | Engineering Conclusion |
+|---|---|---|---|---|
+| **Wheel Speed (Node 2) vs. GNSS Speed** | `0.7591` | **`0.8100`** | **`+0.58 s`** (`+2` rows) | **100% Real** — Hall-effect wheel node leads SIM7672G GNSS Kalman filter by `0.58 s`. |
+| **48V Bus (`ina_bus_v`) vs. GNSS Speed** | `-0.3527` | **`-0.6147`** | **`+2.90 s`** (`+10` rows) | **100% Real** — 48V traction pack sags `52.38 V → 45.12 V` (`-7.26 V`) under acceleration before speed peaks. |
+| **ESP-NOW Current (Node 1 ACS758) vs. 48V Bus** | `-0.1716` | `-0.1758` | `+10.15 s` | **Anomaly Confirmed** — ACS758 drifted `-12.8 A` to `-30.5 A` while parked (`52.14 V`, `0 km/h`) and read `0.00 A` during peak `45.12 V` traction load. Requires hardware Vcc/offset stabilization & `/cal` zero-tare verification. |
+

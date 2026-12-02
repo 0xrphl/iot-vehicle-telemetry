@@ -244,7 +244,13 @@ export default function App() {
           pitch={netPitch}
           yaw={netYaw}
           historicalRows={historicalRows}
+          replayIndex={replayIndex}
           setReplayIndex={setReplayIndex}
+          isPlaying={isPlaying}
+          setIsPlaying={setIsPlaying}
+          selectedDate={selectedDate}
+          loadDayFromSupabase={loadDayFromSupabase}
+          loadTodayBundledCsv={loadTodayBundledCsv}
         />
       )}
 

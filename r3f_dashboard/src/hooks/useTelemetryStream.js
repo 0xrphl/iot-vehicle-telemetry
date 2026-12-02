@@ -29,6 +29,22 @@ const MOUNT_R = (() => {
   ];
 })();
 
+function isRealGpsFix(lat, lon, fix) {
+  if (!lat || !lon || Math.abs(lat) < 0.001 || Math.abs(lon) < 0.001) return false;
+  // Reject hardcoded firmware boot default (UTP_REF_LAT=4.79520, UTP_REF_LON=-75.68860)
+  if (Math.hypot(lat - 4.7952, lon + 75.6886) < 0.00004) return false;
+  if (fix !== undefined && fix < 2) return false;
+  return true;
+}
+
+function bearingDeg(lat1, lon1, lat2, lon2) {
+  const dLat = lat2 - lat1;
+  const dLon = (lon2 - lon1) * Math.cos((lat1 * Math.PI) / 180);
+  if (Math.hypot(dLat, dLon) < 1e-6) return null;
+  const ang = (Math.atan2(dLon, dLat) * 180) / Math.PI;
+  return ((ang % 360) + 360) % 360;
+}
+
 function decomposeAttitudeFromAccel(ax, ay, az, fallbackRoll, fallbackPitch) {
   const mag = Math.hypot(ax, ay, az);
   if (mag < 0.2) return { roll: fallbackRoll || 0, pitch: fallbackPitch || 0 };
@@ -165,23 +181,33 @@ export function useTelemetryStream() {
     const peakG  = raw.peak_g !== undefined ? raw.peak_g : totalG;
     const vib    = raw.vib    !== undefined ? raw.vib    : Math.abs(totalG - 1.0);
 
-    let nextLat = raw.lat && Math.abs(raw.lat) > 0.001 ? raw.lat : latestRef.current.lat;
-    let nextLon = raw.lon && Math.abs(raw.lon) > 0.001 ? raw.lon : latestRef.current.lon;
-
-    if ((!raw.lat || Math.abs(raw.lat) < 0.001) && Math.abs(gz) > 1.5) {
-      const yawRad = ((raw.yaw || 0) * Math.PI) / 180.0;
-      const step = 0.000005 * (1 + Math.abs(ax) + Math.abs(ay));
-      nextLat += Math.cos(yawRad) * step;
-      nextLon += Math.sin(yawRad) * step;
-    }
+    const validFix = isRealGpsFix(raw.lat, raw.lon, raw.fix);
+    const prevLat = latestRef.current.lat;
+    const prevLon = latestRef.current.lon;
+    const nextLat = validFix ? raw.lat : prevLat;
+    const nextLon = validFix ? raw.lon : prevLon;
 
     const decomposed = decomposeAttitudeFromAccel(ax, ay, az, raw.roll, raw.pitch);
+
+    // Lock 3D kart heading (yaw) to GPS velocity vector when moving; hold steady when parked (stops gyro gz drift spin!)
+    const speedNow = Math.max(raw.espnow_vel_kmh || 0, raw.spd || 0);
+    let nextYaw = latestRef.current.yaw || 0;
+    if (validFix && speedNow > 0.6) {
+      const dispBearing = bearingDeg(prevLat, prevLon, nextLat, nextLon);
+      if (dispBearing !== null) {
+        nextYaw = +dispBearing.toFixed(1);
+      } else if (raw.crs && raw.crs > 0.1) {
+        nextYaw = +(((raw.crs % 360) + 360) % 360).toFixed(1);
+      }
+    }
 
     const merged = {
       ...latestRef.current,
       ...raw,
       roll: decomposed.roll,
       pitch: decomposed.pitch,
+      yaw: nextYaw,
+      hdg_cw: nextYaw,
       vbat_mv: vbatMv,
       vbat_v: vbatV,
       gyro_temp: gTemp,
@@ -196,14 +222,16 @@ export function useTelemetryStream() {
     latestRef.current = merged;
     setTelemetry(merged);
 
-    setGpsPoints((prev) => {
-      const last = prev[prev.length - 1];
-      if (!last || Math.hypot(last[0] - nextLat, last[1] - nextLon) > 0.000002) {
-        const updated = [...prev, [nextLat, nextLon]];
-        return updated.length > 200 ? updated.slice(updated.length - 200) : updated;
-      }
-      return prev;
-    });
+    if (validFix && dataSource !== 'HISTORY') {
+      setGpsPoints((prev) => {
+        const last = prev[prev.length - 1];
+        if (!last || Math.hypot(last[0] - nextLat, last[1] - nextLon) > 0.000002) {
+          const updated = [...prev, [nextLat, nextLon]];
+          return updated.length > 400 ? updated.slice(updated.length - 400) : updated;
+        }
+        return prev;
+      });
+    }
 
     setHistory((prev) => ({
       gx: [...prev.gx.slice(1), gx],
@@ -421,12 +449,14 @@ export function useTelemetryStream() {
 
   const applyLoadedHistory = useCallback((mapped, statusLabel) => {
     if (!mapped || mapped.length === 0) return;
-    const validGps = mapped.filter((m) => (m.fix >= 2 || Math.abs(m.lat - 4.7952) > 0.00005) && Math.abs(m.lat) > 0.001);
-    const pts = (validGps.length > 0 ? validGps : mapped).map((m) => [m.lat, m.lon]);
+    // Start at first valid GPS fix row if available so map never jumps from hardcoded boot UTP coords
+    const firstValidIdx = mapped.findIndex((m) => isRealGpsFix(m.lat, m.lon, m.fix));
+    const startIdx = firstValidIdx >= 0 ? firstValidIdx : 0;
+    const firstValid = mapped[startIdx];
     setHistoricalRows(mapped);
-    setGpsPoints(pts);
-    setReplayIndex(0);
-    pushSample(mapped[0]);
+    setGpsPoints(isRealGpsFix(firstValid.lat, firstValid.lon, firstValid.fix) ? [[firstValid.lat, firstValid.lon]] : []);
+    setReplayIndex(startIdx);
+    pushSample(firstValid);
     setDataSource('HISTORY');
     setIsPlaying(true);
     if (statusLabel) setSupabaseStatus(statusLabel);
@@ -497,6 +527,18 @@ export function useTelemetryStream() {
   useEffect(() => {
     if (historicalRows.length > 0 && replayIndex < historicalRows.length) {
       pushSample(historicalRows[replayIndex]);
+      // Progressive track filling: only show real past GPS points from 0..replayIndex
+      const pastPts = [];
+      for (let i = 0; i <= replayIndex; i++) {
+        const m = historicalRows[i];
+        if (isRealGpsFix(m.lat, m.lon, m.fix)) {
+          const prev = pastPts[pastPts.length - 1];
+          if (!prev || Math.hypot(prev[0] - m.lat, prev[1] - m.lon) > 0.000003) {
+            pastPts.push([m.lat, m.lon]);
+          }
+        }
+      }
+      if (pastPts.length > 0) setGpsPoints(pastPts);
     }
   }, [replayIndex, historicalRows, pushSample]);
 

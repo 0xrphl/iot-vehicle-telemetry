@@ -36,7 +36,7 @@ export function DarkLeafletMapWithKart({ telemetry, gpsPoints, roll, pitch, yaw 
       center: [telemetry.lat, telemetry.lon],
       zoom: 18,
       minZoom: 13,
-      maxZoom: 20,
+      maxZoom: 22,
       zoomControl: false,
       scrollWheelZoom: true,
       doubleClickZoom: true,
@@ -47,7 +47,7 @@ export function DarkLeafletMapWithKart({ telemetry, gpsPoints, roll, pitch, yaw 
     map.on('dragstart', () => setFollowKart(false));
 
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 20,
+      maxZoom: 22,
       maxNativeZoom: 19,
       attribution: '&copy; OpenStreetMap contributors'
     }).addTo(map);
@@ -59,15 +59,6 @@ export function DarkLeafletMapWithKart({ telemetry, gpsPoints, roll, pitch, yaw 
     }).addTo(map);
 
     pointLayerGroup.current = L.layerGroup().addTo(map);
-
-    // UTP Campus Geodetic Benchmark Reference Marker
-    L.circleMarker([4.79520, -75.68860], {
-      radius: 6,
-      color: '#f59e0b',
-      fillColor: '#f59e0b',
-      fillOpacity: 0.35,
-      weight: 2
-    }).addTo(map).bindTooltip('UTP Benchmark (4.79520, -75.68860)');
 
     accCircleRef.current = L.circle([telemetry.lat, telemetry.lon], {
       radius: 15,
@@ -154,7 +145,7 @@ export function DarkLeafletMapWithKart({ telemetry, gpsPoints, roll, pitch, yaw 
 
       {/* Transparent React Three Fiber 3D Canvas Overlaid Directly Over GPS Coordinate (Compact Scale) */}
       <div className="r3f-map-overlay">
-        <Canvas gl={{ alpha: true }} camera={{ position: [0, 4.6, -3.5], fov: 38 }}>
+        <Canvas gl={{ alpha: true }} style={{ pointerEvents: 'none' }} camera={{ position: [0, 4.6, -3.5], fov: 38 }}>
           <ambientLight intensity={0.95} />
           <directionalLight position={[3, 8, 3]} intensity={1.6} color="#38bdf8" />
           <directionalLight position={[-3, 4, -3]} intensity={0.9} color="#f43f5e" />
