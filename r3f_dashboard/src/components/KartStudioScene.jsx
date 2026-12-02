@@ -1,7 +1,40 @@
-import React from 'react';
-import { Canvas } from '@react-three/fiber';
+import React, { Suspense, useRef } from 'react';
+import { Canvas, useFrame, useLoader } from '@react-three/fiber';
 import { OrbitControls, Grid } from '@react-three/drei';
+import * as THREE from 'three';
 import { DeltaKartAssembly } from '../assets/kart/DeltaKartAssembly';
+
+function FloatingLogo3D({ url, position, ringColor = '#38bdf8', width = 0.72, height = 0.54, phase = 0 }) {
+  const grpRef = useRef();
+  const texture = useLoader(THREE.TextureLoader, url);
+  texture.colorSpace = THREE.SRGBColorSpace;
+
+  useFrame((state, delta) => {
+    if (!grpRef.current) return;
+    grpRef.current.rotation.y += delta * 0.75;
+    grpRef.current.position.y = position[1] + Math.sin(state.clock.elapsedTime * 1.6 + phase) * 0.045;
+  });
+
+  return (
+    <group ref={grpRef} position={position}>
+      {/* Glowing holographic 3D bezel ring */}
+      <mesh>
+        <torusGeometry args={[Math.max(width, height) * 0.58, 0.014, 16, 48]} />
+        <meshStandardMaterial color={ringColor} emissive={ringColor} emissiveIntensity={0.85} metalness={0.85} roughness={0.2} />
+      </mesh>
+      {/* Front logo plane */}
+      <mesh position={[0, 0, 0.008]}>
+        <planeGeometry args={[width, height]} />
+        <meshBasicMaterial map={texture} transparent alphaTest={0.05} side={THREE.FrontSide} />
+      </mesh>
+      {/* Back logo plane so 360° rotation shows crisp non-mirrored emblem */}
+      <mesh position={[0, 0, -0.008]} rotation={[0, Math.PI, 0]}>
+        <planeGeometry args={[width, height]} />
+        <meshBasicMaterial map={texture} transparent alphaTest={0.05} side={THREE.FrontSide} />
+      </mesh>
+    </group>
+  );
+}
 
 export function KartStudioScene({ roll, pitch, yaw, gz, peakG, speedKmh = 0, omegaRads = 0, inaV = 0, currA = 0 }) {
   return (
@@ -11,11 +44,11 @@ export function KartStudioScene({ roll, pitch, yaw, gz, peakG, speedKmh = 0, ome
         <span className="sub">30mm Profile Tube Skeleton | 2 Front / 1 Rear</span>
       </div>
 
-      <Canvas shadows camera={{ position: [2.6, 1.7, 3.1], fov: 44 }}>
+      <Canvas shadows camera={{ position: [3.0, 1.9, 3.6], fov: 44 }}>
         <color attach="background" args={['#070a12']} />
-        <fog attach="fog" args={['#070a12', 4, 14]} />
+        <fog attach="fog" args={['#070a12', 4, 15]} />
 
-        <ambientLight intensity={0.75} />
+        <ambientLight intensity={0.8} />
         <directionalLight position={[4, 6, 4]} intensity={1.4} color="#38bdf8" castShadow />
         <directionalLight position={[-4, 3, -4]} intensity={0.9} color="#f43f5e" />
 
@@ -30,6 +63,12 @@ export function KartStudioScene({ roll, pitch, yaw, gz, peakG, speedKmh = 0, ome
           sectionColor="#0284c7"
           fadeDistance={11}
         />
+
+        {/* Rotating 3D UTP & CRT Emblems floating in upper corners of the Kart Studio */}
+        <Suspense fallback={null}>
+          <FloatingLogo3D url="./images/logo_utp.png" position={[-0.78, 1.48, -0.7]} ringColor="#38bdf8" width={0.56} height={0.38} phase={0} />
+          <FloatingLogo3D url="./images/logo_crt.png" position={[0.78, 1.48, -0.7]} ringColor="#f59e0b" width={0.52} height={0.44} phase={1.5} />
+        </Suspense>
 
         <DeltaKartAssembly roll={roll} pitch={pitch} yaw={yaw} gz={gz} speedKmh={speedKmh} omegaRads={omegaRads} scale={1.0} />
 

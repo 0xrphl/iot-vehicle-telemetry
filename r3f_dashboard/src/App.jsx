@@ -74,10 +74,10 @@ export default function App() {
       {isStandalone && <StandaloneTopBar lang={lang} onChangeLang={changeLang} />}
       <header>
         <div className="brand">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', background: '#f8fafc', padding: '2px 7px', borderRadius: '6px', border: '1px solid rgba(56,189,248,0.4)' }}>
-            <img src="./images/logo_utp.png" alt="UTP" style={{ height: '22px', width: 'auto', objectFit: 'contain' }} />
-            <span style={{ color: '#94a3b8', fontWeight: 800, fontSize: '11px' }}>×</span>
-            <img src="./images/logo_crt.png" alt="CRT" style={{ height: '22px', width: 'auto', objectFit: 'contain' }} />
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', background: 'transparent', padding: '0 4px' }}>
+            <img src="./images/logo_utp.png" alt="UTP" style={{ height: '38px', width: 'auto', objectFit: 'contain', filter: 'drop-shadow(0 0 6px rgba(56,189,248,0.45))' }} />
+            <span style={{ color: '#64748b', fontWeight: 800, fontSize: '13px' }}>×</span>
+            <img src="./images/logo_crt.png" alt="CRT" style={{ height: '40px', width: 'auto', objectFit: 'contain', filter: 'drop-shadow(0 0 6px rgba(245,158,11,0.4))' }} />
           </div>
           <span className="brand-title">
             {lang === 'es' ? 'Telemetría SOTA Delta-Kart Eléctrico' : 'Electric Delta-Kart SOTA Telemetry'}

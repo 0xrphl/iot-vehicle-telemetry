@@ -26,7 +26,7 @@ body, .app-shell {
 }
 
 header {
-  height: 52px;
+  height: 58px;
   background: rgba(10, 15, 28, 0.88);
   backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--glass-border);
@@ -93,7 +93,7 @@ header {
 #workspace {
   flex: 1;
   display: grid;
-  grid-template-columns: 1fr 1fr 395px;
+  grid-template-columns: 0.85fr 1.4fr 370px;
   gap: 10px;
   padding: 10px;
   overflow: hidden;
@@ -162,6 +162,17 @@ header {
 .r3f-map-overlay { width: 100%; height: 100%; position: absolute; top: 0; left: 0; z-index: 10; pointer-events: none; }
 .leaflet-container { background: #090d16 !important; }
 .leaflet-control-attribution { display: none !important; }
+.leaflet-top.leaflet-right { top: 44px; right: 6px; z-index: 25; }
+.leaflet-control-zoom a {
+  background: rgba(15, 23, 42, 0.92) !important;
+  color: #38bdf8 !important;
+  border-color: rgba(56, 189, 248, 0.4) !important;
+  font-weight: 800 !important;
+}
+.leaflet-control-zoom a:hover {
+  background: #0284c7 !important;
+  color: #ffffff !important;
+}
 
 #sidebar { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; padding-right: 2px; }
 .glass-card {

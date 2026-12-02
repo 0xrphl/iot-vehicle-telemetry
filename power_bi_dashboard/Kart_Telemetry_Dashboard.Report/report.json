@@ -40,27 +40,27 @@
           "x": 16,
           "y": 10,
           "z": 100,
-          "width": 128,
+          "width": 134,
           "height": 56,
-          "config": "{\"name\": \"p1_logo_utp\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 16, \"y\": 10, \"z\": 100, \"width\": 128, \"height\": 56, \"tabOrder\": 100}}], \"singleVisual\": {\"visualType\": \"image\", \"drillFilterOtherVisuals\": true, \"objects\": {\"general\": [{\"properties\": {\"imageUrl\": {\"expr\": {\"ResourcePackageItem\": {\"PackageName\": \"RegisteredResources\", \"PackageType\": 1, \"ItemName\": \"logo_utp.png\"}}}}}], \"imageScaling\": [{\"properties\": {\"imageScalingType\": {\"expr\": {\"Literal\": {\"Value\": \"'Fit'\"}}}}}]}, \"vcObjects\": {\"background\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#f8fafc'\"}}}}}}}], \"border\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#38bdf8'\"}}}}}, \"radius\": {\"expr\": {\"Literal\": {\"Value\": \"8D\"}}}}}]}}}",
+          "config": "{\"name\": \"p1_logo_utp\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 16, \"y\": 10, \"z\": 100, \"width\": 134, \"height\": 56, \"tabOrder\": 100}}], \"singleVisual\": {\"visualType\": \"image\", \"drillFilterOtherVisuals\": true, \"objects\": {\"general\": [{\"properties\": {\"imageUrl\": {\"expr\": {\"ResourcePackageItem\": {\"PackageName\": \"RegisteredResources\", \"PackageType\": 1, \"ItemName\": \"logo_utp.png\"}}}}}], \"imageScaling\": [{\"properties\": {\"imageScalingType\": {\"expr\": {\"Literal\": {\"Value\": \"'Fit'\"}}}}}]}, \"vcObjects\": {\"background\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#0f172a'\"}}}}}}}], \"border\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#38bdf8'\"}}}}}, \"radius\": {\"expr\": {\"Literal\": {\"Value\": \"8D\"}}}}}]}}}",
           "filters": "[]"
         },
         {
-          "x": 156,
+          "x": 160,
           "y": 10,
           "z": 200,
-          "width": 968,
+          "width": 960,
           "height": 56,
-          "config": "{\"name\": \"p1_banner\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 156, \"y\": 10, \"z\": 200, \"width\": 968, \"height\": 56, \"tabOrder\": 200}}], \"singleVisual\": {\"visualType\": \"textbox\", \"objects\": {\"general\": [{\"properties\": {\"paragraphs\": [{\"textRuns\": [{\"value\": \"UTP \\u00d7 COLOMBIA RACING TEAM (CRT) \\u2014 ELECTRIC DELTA-KART TELEMETRY\", \"textStyle\": {\"fontWeight\": \"bold\", \"fontSize\": \"14pt\", \"color\": \"#ffffff\"}}]}, {\"textRuns\": [{\"value\": \"Page 1: 48V DC Traction Powertrain (INA228), Remote ESP-NOW Current (ACS758) & Energy KPIs\", \"textStyle\": {\"fontSize\": \"9.5pt\", \"color\": \"#e2e8f0\"}}]}]}}]}, \"vcObjects\": {\"background\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#0f172a'\"}}}}}}}], \"border\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#38bdf8'\"}}}}}, \"radius\": {\"expr\": {\"Literal\": {\"Value\": \"8D\"}}}}}]}}}",
+          "config": "{\"name\": \"p1_banner\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 160, \"y\": 10, \"z\": 200, \"width\": 960, \"height\": 56, \"tabOrder\": 200}}], \"singleVisual\": {\"visualType\": \"textbox\", \"objects\": {\"general\": [{\"properties\": {\"paragraphs\": [{\"textRuns\": [{\"value\": \"UTP \\u00d7 COLOMBIA RACING TEAM (CRT) \\u2014 ELECTRIC DELTA-KART TELEMETRY\", \"textStyle\": {\"fontWeight\": \"bold\", \"fontSize\": \"14pt\", \"color\": \"#ffffff\"}}]}, {\"textRuns\": [{\"value\": \"Page 1: 48V DC Traction Powertrain (INA228), Remote ESP-NOW Current (ACS758) & Energy KPIs\", \"textStyle\": {\"fontSize\": \"9.5pt\", \"color\": \"#e2e8f0\"}}]}]}}]}, \"vcObjects\": {\"background\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#0f172a'\"}}}}}}}], \"border\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#38bdf8'\"}}}}}, \"radius\": {\"expr\": {\"Literal\": {\"Value\": \"8D\"}}}}}]}}}",
           "filters": "[]"
         },
         {
-          "x": 1136,
+          "x": 1130,
           "y": 10,
           "z": 300,
-          "width": 128,
+          "width": 134,
           "height": 56,
-          "config": "{\"name\": \"p1_logo_crt\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 1136, \"y\": 10, \"z\": 300, \"width\": 128, \"height\": 56, \"tabOrder\": 300}}], \"singleVisual\": {\"visualType\": \"image\", \"drillFilterOtherVisuals\": true, \"objects\": {\"general\": [{\"properties\": {\"imageUrl\": {\"expr\": {\"ResourcePackageItem\": {\"PackageName\": \"RegisteredResources\", \"PackageType\": 1, \"ItemName\": \"logo_crt.png\"}}}}}], \"imageScaling\": [{\"properties\": {\"imageScalingType\": {\"expr\": {\"Literal\": {\"Value\": \"'Fit'\"}}}}}]}, \"vcObjects\": {\"background\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#f8fafc'\"}}}}}}}], \"border\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#38bdf8'\"}}}}}, \"radius\": {\"expr\": {\"Literal\": {\"Value\": \"8D\"}}}}}]}}}",
+          "config": "{\"name\": \"p1_logo_crt\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 1130, \"y\": 10, \"z\": 300, \"width\": 134, \"height\": 56, \"tabOrder\": 300}}], \"singleVisual\": {\"visualType\": \"image\", \"drillFilterOtherVisuals\": true, \"objects\": {\"general\": [{\"properties\": {\"imageUrl\": {\"expr\": {\"ResourcePackageItem\": {\"PackageName\": \"RegisteredResources\", \"PackageType\": 1, \"ItemName\": \"logo_crt.png\"}}}}}], \"imageScaling\": [{\"properties\": {\"imageScalingType\": {\"expr\": {\"Literal\": {\"Value\": \"'Fit'\"}}}}}]}, \"vcObjects\": {\"background\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#0f172a'\"}}}}}}}], \"border\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#38bdf8'\"}}}}}, \"radius\": {\"expr\": {\"Literal\": {\"Value\": \"8D\"}}}}}]}}}",
           "filters": "[]"
         },
         {
@@ -167,27 +167,27 @@
           "x": 16,
           "y": 10,
           "z": 100,
-          "width": 128,
+          "width": 134,
           "height": 56,
-          "config": "{\"name\": \"p2_logo_utp\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 16, \"y\": 10, \"z\": 100, \"width\": 128, \"height\": 56, \"tabOrder\": 100}}], \"singleVisual\": {\"visualType\": \"image\", \"drillFilterOtherVisuals\": true, \"objects\": {\"general\": [{\"properties\": {\"imageUrl\": {\"expr\": {\"ResourcePackageItem\": {\"PackageName\": \"RegisteredResources\", \"PackageType\": 1, \"ItemName\": \"logo_utp.png\"}}}}}], \"imageScaling\": [{\"properties\": {\"imageScalingType\": {\"expr\": {\"Literal\": {\"Value\": \"'Fit'\"}}}}}]}, \"vcObjects\": {\"background\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#f8fafc'\"}}}}}}}], \"border\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#38bdf8'\"}}}}}, \"radius\": {\"expr\": {\"Literal\": {\"Value\": \"8D\"}}}}}]}}}",
+          "config": "{\"name\": \"p2_logo_utp\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 16, \"y\": 10, \"z\": 100, \"width\": 134, \"height\": 56, \"tabOrder\": 100}}], \"singleVisual\": {\"visualType\": \"image\", \"drillFilterOtherVisuals\": true, \"objects\": {\"general\": [{\"properties\": {\"imageUrl\": {\"expr\": {\"ResourcePackageItem\": {\"PackageName\": \"RegisteredResources\", \"PackageType\": 1, \"ItemName\": \"logo_utp.png\"}}}}}], \"imageScaling\": [{\"properties\": {\"imageScalingType\": {\"expr\": {\"Literal\": {\"Value\": \"'Fit'\"}}}}}]}, \"vcObjects\": {\"background\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#0f172a'\"}}}}}}}], \"border\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#38bdf8'\"}}}}}, \"radius\": {\"expr\": {\"Literal\": {\"Value\": \"8D\"}}}}}]}}}",
           "filters": "[]"
         },
         {
-          "x": 156,
+          "x": 160,
           "y": 10,
           "z": 200,
-          "width": 968,
+          "width": 960,
           "height": 56,
-          "config": "{\"name\": \"p2_banner\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 156, \"y\": 10, \"z\": 200, \"width\": 968, \"height\": 56, \"tabOrder\": 200}}], \"singleVisual\": {\"visualType\": \"textbox\", \"objects\": {\"general\": [{\"properties\": {\"paragraphs\": [{\"textRuns\": [{\"value\": \"UTP \\u00d7 COLOMBIA RACING TEAM (CRT) \\u2014 ELECTRIC DELTA-KART TELEMETRY\", \"textStyle\": {\"fontWeight\": \"bold\", \"fontSize\": \"14pt\", \"color\": \"#ffffff\"}}]}, {\"textRuns\": [{\"value\": \"Page 2: Remote ESP-NOW Wheel Speed (Node 2 B8:BB:11:58:B6:48), Theta-Dot & UTP GNSS Track\", \"textStyle\": {\"fontSize\": \"9.5pt\", \"color\": \"#e2e8f0\"}}]}]}}]}, \"vcObjects\": {\"background\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#0f172a'\"}}}}}}}], \"border\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#38bdf8'\"}}}}}, \"radius\": {\"expr\": {\"Literal\": {\"Value\": \"8D\"}}}}}]}}}",
+          "config": "{\"name\": \"p2_banner\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 160, \"y\": 10, \"z\": 200, \"width\": 960, \"height\": 56, \"tabOrder\": 200}}], \"singleVisual\": {\"visualType\": \"textbox\", \"objects\": {\"general\": [{\"properties\": {\"paragraphs\": [{\"textRuns\": [{\"value\": \"UTP \\u00d7 COLOMBIA RACING TEAM (CRT) \\u2014 ELECTRIC DELTA-KART TELEMETRY\", \"textStyle\": {\"fontWeight\": \"bold\", \"fontSize\": \"14pt\", \"color\": \"#ffffff\"}}]}, {\"textRuns\": [{\"value\": \"Page 2: Remote ESP-NOW Wheel Speed (Node 2 B8:BB:11:58:B6:48), Theta-Dot & UTP GNSS Track\", \"textStyle\": {\"fontSize\": \"9.5pt\", \"color\": \"#e2e8f0\"}}]}]}}]}, \"vcObjects\": {\"background\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#0f172a'\"}}}}}}}], \"border\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#38bdf8'\"}}}}}, \"radius\": {\"expr\": {\"Literal\": {\"Value\": \"8D\"}}}}}]}}}",
           "filters": "[]"
         },
         {
-          "x": 1136,
+          "x": 1130,
           "y": 10,
           "z": 300,
-          "width": 128,
+          "width": 134,
           "height": 56,
-          "config": "{\"name\": \"p2_logo_crt\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 1136, \"y\": 10, \"z\": 300, \"width\": 128, \"height\": 56, \"tabOrder\": 300}}], \"singleVisual\": {\"visualType\": \"image\", \"drillFilterOtherVisuals\": true, \"objects\": {\"general\": [{\"properties\": {\"imageUrl\": {\"expr\": {\"ResourcePackageItem\": {\"PackageName\": \"RegisteredResources\", \"PackageType\": 1, \"ItemName\": \"logo_crt.png\"}}}}}], \"imageScaling\": [{\"properties\": {\"imageScalingType\": {\"expr\": {\"Literal\": {\"Value\": \"'Fit'\"}}}}}]}, \"vcObjects\": {\"background\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#f8fafc'\"}}}}}}}], \"border\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#38bdf8'\"}}}}}, \"radius\": {\"expr\": {\"Literal\": {\"Value\": \"8D\"}}}}}]}}}",
+          "config": "{\"name\": \"p2_logo_crt\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 1130, \"y\": 10, \"z\": 300, \"width\": 134, \"height\": 56, \"tabOrder\": 300}}], \"singleVisual\": {\"visualType\": \"image\", \"drillFilterOtherVisuals\": true, \"objects\": {\"general\": [{\"properties\": {\"imageUrl\": {\"expr\": {\"ResourcePackageItem\": {\"PackageName\": \"RegisteredResources\", \"PackageType\": 1, \"ItemName\": \"logo_crt.png\"}}}}}], \"imageScaling\": [{\"properties\": {\"imageScalingType\": {\"expr\": {\"Literal\": {\"Value\": \"'Fit'\"}}}}}]}, \"vcObjects\": {\"background\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#0f172a'\"}}}}}}}], \"border\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#38bdf8'\"}}}}}, \"radius\": {\"expr\": {\"Literal\": {\"Value\": \"8D\"}}}}}]}}}",
           "filters": "[]"
         },
         {
@@ -276,27 +276,27 @@
           "x": 16,
           "y": 10,
           "z": 100,
-          "width": 128,
+          "width": 134,
           "height": 56,
-          "config": "{\"name\": \"p3_logo_utp\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 16, \"y\": 10, \"z\": 100, \"width\": 128, \"height\": 56, \"tabOrder\": 100}}], \"singleVisual\": {\"visualType\": \"image\", \"drillFilterOtherVisuals\": true, \"objects\": {\"general\": [{\"properties\": {\"imageUrl\": {\"expr\": {\"ResourcePackageItem\": {\"PackageName\": \"RegisteredResources\", \"PackageType\": 1, \"ItemName\": \"logo_utp.png\"}}}}}], \"imageScaling\": [{\"properties\": {\"imageScalingType\": {\"expr\": {\"Literal\": {\"Value\": \"'Fit'\"}}}}}]}, \"vcObjects\": {\"background\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#f8fafc'\"}}}}}}}], \"border\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#38bdf8'\"}}}}}, \"radius\": {\"expr\": {\"Literal\": {\"Value\": \"8D\"}}}}}]}}}",
+          "config": "{\"name\": \"p3_logo_utp\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 16, \"y\": 10, \"z\": 100, \"width\": 134, \"height\": 56, \"tabOrder\": 100}}], \"singleVisual\": {\"visualType\": \"image\", \"drillFilterOtherVisuals\": true, \"objects\": {\"general\": [{\"properties\": {\"imageUrl\": {\"expr\": {\"ResourcePackageItem\": {\"PackageName\": \"RegisteredResources\", \"PackageType\": 1, \"ItemName\": \"logo_utp.png\"}}}}}], \"imageScaling\": [{\"properties\": {\"imageScalingType\": {\"expr\": {\"Literal\": {\"Value\": \"'Fit'\"}}}}}]}, \"vcObjects\": {\"background\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#0f172a'\"}}}}}}}], \"border\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#38bdf8'\"}}}}}, \"radius\": {\"expr\": {\"Literal\": {\"Value\": \"8D\"}}}}}]}}}",
           "filters": "[]"
         },
         {
-          "x": 156,
+          "x": 160,
           "y": 10,
           "z": 200,
-          "width": 968,
+          "width": 960,
           "height": 56,
-          "config": "{\"name\": \"p3_banner\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 156, \"y\": 10, \"z\": 200, \"width\": 968, \"height\": 56, \"tabOrder\": 200}}], \"singleVisual\": {\"visualType\": \"textbox\", \"objects\": {\"general\": [{\"properties\": {\"paragraphs\": [{\"textRuns\": [{\"value\": \"UTP \\u00d7 COLOMBIA RACING TEAM (CRT) \\u2014 ELECTRIC DELTA-KART TELEMETRY\", \"textStyle\": {\"fontWeight\": \"bold\", \"fontSize\": \"14pt\", \"color\": \"#ffffff\"}}]}, {\"textRuns\": [{\"value\": \"Page 3: Thermal Profile (DS18B20 + SHT31 -1.5C Calibrated + RTC) & BMI160 IMU Dynamics\", \"textStyle\": {\"fontSize\": \"9.5pt\", \"color\": \"#e2e8f0\"}}]}]}}]}, \"vcObjects\": {\"background\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#0f172a'\"}}}}}}}], \"border\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#38bdf8'\"}}}}}, \"radius\": {\"expr\": {\"Literal\": {\"Value\": \"8D\"}}}}}]}}}",
+          "config": "{\"name\": \"p3_banner\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 160, \"y\": 10, \"z\": 200, \"width\": 960, \"height\": 56, \"tabOrder\": 200}}], \"singleVisual\": {\"visualType\": \"textbox\", \"objects\": {\"general\": [{\"properties\": {\"paragraphs\": [{\"textRuns\": [{\"value\": \"UTP \\u00d7 COLOMBIA RACING TEAM (CRT) \\u2014 ELECTRIC DELTA-KART TELEMETRY\", \"textStyle\": {\"fontWeight\": \"bold\", \"fontSize\": \"14pt\", \"color\": \"#ffffff\"}}]}, {\"textRuns\": [{\"value\": \"Page 3: Thermal Profile (DS18B20 + SHT31 -1.5C Calibrated + RTC) & BMI160 IMU Dynamics\", \"textStyle\": {\"fontSize\": \"9.5pt\", \"color\": \"#e2e8f0\"}}]}]}}]}, \"vcObjects\": {\"background\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#0f172a'\"}}}}}}}], \"border\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#38bdf8'\"}}}}}, \"radius\": {\"expr\": {\"Literal\": {\"Value\": \"8D\"}}}}}]}}}",
           "filters": "[]"
         },
         {
-          "x": 1136,
+          "x": 1130,
           "y": 10,
           "z": 300,
-          "width": 128,
+          "width": 134,
           "height": 56,
-          "config": "{\"name\": \"p3_logo_crt\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 1136, \"y\": 10, \"z\": 300, \"width\": 128, \"height\": 56, \"tabOrder\": 300}}], \"singleVisual\": {\"visualType\": \"image\", \"drillFilterOtherVisuals\": true, \"objects\": {\"general\": [{\"properties\": {\"imageUrl\": {\"expr\": {\"ResourcePackageItem\": {\"PackageName\": \"RegisteredResources\", \"PackageType\": 1, \"ItemName\": \"logo_crt.png\"}}}}}], \"imageScaling\": [{\"properties\": {\"imageScalingType\": {\"expr\": {\"Literal\": {\"Value\": \"'Fit'\"}}}}}]}, \"vcObjects\": {\"background\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#f8fafc'\"}}}}}}}], \"border\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#38bdf8'\"}}}}}, \"radius\": {\"expr\": {\"Literal\": {\"Value\": \"8D\"}}}}}]}}}",
+          "config": "{\"name\": \"p3_logo_crt\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 1130, \"y\": 10, \"z\": 300, \"width\": 134, \"height\": 56, \"tabOrder\": 300}}], \"singleVisual\": {\"visualType\": \"image\", \"drillFilterOtherVisuals\": true, \"objects\": {\"general\": [{\"properties\": {\"imageUrl\": {\"expr\": {\"ResourcePackageItem\": {\"PackageName\": \"RegisteredResources\", \"PackageType\": 1, \"ItemName\": \"logo_crt.png\"}}}}}], \"imageScaling\": [{\"properties\": {\"imageScalingType\": {\"expr\": {\"Literal\": {\"Value\": \"'Fit'\"}}}}}]}, \"vcObjects\": {\"background\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#0f172a'\"}}}}}}}], \"border\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#38bdf8'\"}}}}}, \"radius\": {\"expr\": {\"Literal\": {\"Value\": \"8D\"}}}}}]}}}",
           "filters": "[]"
         },
         {
@@ -385,27 +385,27 @@
           "x": 16,
           "y": 10,
           "z": 100,
-          "width": 128,
+          "width": 134,
           "height": 56,
-          "config": "{\"name\": \"p4_logo_utp\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 16, \"y\": 10, \"z\": 100, \"width\": 128, \"height\": 56, \"tabOrder\": 100}}], \"singleVisual\": {\"visualType\": \"image\", \"drillFilterOtherVisuals\": true, \"objects\": {\"general\": [{\"properties\": {\"imageUrl\": {\"expr\": {\"ResourcePackageItem\": {\"PackageName\": \"RegisteredResources\", \"PackageType\": 1, \"ItemName\": \"logo_utp.png\"}}}}}], \"imageScaling\": [{\"properties\": {\"imageScalingType\": {\"expr\": {\"Literal\": {\"Value\": \"'Fit'\"}}}}}]}, \"vcObjects\": {\"background\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#f8fafc'\"}}}}}}}], \"border\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#38bdf8'\"}}}}}, \"radius\": {\"expr\": {\"Literal\": {\"Value\": \"8D\"}}}}}]}}}",
+          "config": "{\"name\": \"p4_logo_utp\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 16, \"y\": 10, \"z\": 100, \"width\": 134, \"height\": 56, \"tabOrder\": 100}}], \"singleVisual\": {\"visualType\": \"image\", \"drillFilterOtherVisuals\": true, \"objects\": {\"general\": [{\"properties\": {\"imageUrl\": {\"expr\": {\"ResourcePackageItem\": {\"PackageName\": \"RegisteredResources\", \"PackageType\": 1, \"ItemName\": \"logo_utp.png\"}}}}}], \"imageScaling\": [{\"properties\": {\"imageScalingType\": {\"expr\": {\"Literal\": {\"Value\": \"'Fit'\"}}}}}]}, \"vcObjects\": {\"background\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#0f172a'\"}}}}}}}], \"border\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#38bdf8'\"}}}}}, \"radius\": {\"expr\": {\"Literal\": {\"Value\": \"8D\"}}}}}]}}}",
           "filters": "[]"
         },
         {
-          "x": 156,
+          "x": 160,
           "y": 10,
           "z": 200,
-          "width": 968,
+          "width": 960,
           "height": 56,
-          "config": "{\"name\": \"p4_banner\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 156, \"y\": 10, \"z\": 200, \"width\": 968, \"height\": 56, \"tabOrder\": 200}}], \"singleVisual\": {\"visualType\": \"textbox\", \"objects\": {\"general\": [{\"properties\": {\"paragraphs\": [{\"textRuns\": [{\"value\": \"UTP \\u00d7 COLOMBIA RACING TEAM (CRT) \\u2014 ELECTRIC DELTA-KART TELEMETRY\", \"textStyle\": {\"fontWeight\": \"bold\", \"fontSize\": \"14pt\", \"color\": \"#ffffff\"}}]}, {\"textRuns\": [{\"value\": \"Page 4: Full Cleaned Telemetry Log Table & Sensor Diagnostics (4,485 Samples @ ~5 Hz)\", \"textStyle\": {\"fontSize\": \"9.5pt\", \"color\": \"#e2e8f0\"}}]}]}}]}, \"vcObjects\": {\"background\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#0f172a'\"}}}}}}}], \"border\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#38bdf8'\"}}}}}, \"radius\": {\"expr\": {\"Literal\": {\"Value\": \"8D\"}}}}}]}}}",
+          "config": "{\"name\": \"p4_banner\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 160, \"y\": 10, \"z\": 200, \"width\": 960, \"height\": 56, \"tabOrder\": 200}}], \"singleVisual\": {\"visualType\": \"textbox\", \"objects\": {\"general\": [{\"properties\": {\"paragraphs\": [{\"textRuns\": [{\"value\": \"UTP \\u00d7 COLOMBIA RACING TEAM (CRT) \\u2014 ELECTRIC DELTA-KART TELEMETRY\", \"textStyle\": {\"fontWeight\": \"bold\", \"fontSize\": \"14pt\", \"color\": \"#ffffff\"}}]}, {\"textRuns\": [{\"value\": \"Page 4: Full Cleaned Telemetry Log Table & Sensor Diagnostics (4,485 Samples @ ~5 Hz)\", \"textStyle\": {\"fontSize\": \"9.5pt\", \"color\": \"#e2e8f0\"}}]}]}}]}, \"vcObjects\": {\"background\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#0f172a'\"}}}}}}}], \"border\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#38bdf8'\"}}}}}, \"radius\": {\"expr\": {\"Literal\": {\"Value\": \"8D\"}}}}}]}}}",
           "filters": "[]"
         },
         {
-          "x": 1136,
+          "x": 1130,
           "y": 10,
           "z": 300,
-          "width": 128,
+          "width": 134,
           "height": 56,
-          "config": "{\"name\": \"p4_logo_crt\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 1136, \"y\": 10, \"z\": 300, \"width\": 128, \"height\": 56, \"tabOrder\": 300}}], \"singleVisual\": {\"visualType\": \"image\", \"drillFilterOtherVisuals\": true, \"objects\": {\"general\": [{\"properties\": {\"imageUrl\": {\"expr\": {\"ResourcePackageItem\": {\"PackageName\": \"RegisteredResources\", \"PackageType\": 1, \"ItemName\": \"logo_crt.png\"}}}}}], \"imageScaling\": [{\"properties\": {\"imageScalingType\": {\"expr\": {\"Literal\": {\"Value\": \"'Fit'\"}}}}}]}, \"vcObjects\": {\"background\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#f8fafc'\"}}}}}}}], \"border\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#38bdf8'\"}}}}}, \"radius\": {\"expr\": {\"Literal\": {\"Value\": \"8D\"}}}}}]}}}",
+          "config": "{\"name\": \"p4_logo_crt\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 1130, \"y\": 10, \"z\": 300, \"width\": 134, \"height\": 56, \"tabOrder\": 300}}], \"singleVisual\": {\"visualType\": \"image\", \"drillFilterOtherVisuals\": true, \"objects\": {\"general\": [{\"properties\": {\"imageUrl\": {\"expr\": {\"ResourcePackageItem\": {\"PackageName\": \"RegisteredResources\", \"PackageType\": 1, \"ItemName\": \"logo_crt.png\"}}}}}], \"imageScaling\": [{\"properties\": {\"imageScalingType\": {\"expr\": {\"Literal\": {\"Value\": \"'Fit'\"}}}}}]}, \"vcObjects\": {\"background\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#0f172a'\"}}}}}}}], \"border\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#38bdf8'\"}}}}}, \"radius\": {\"expr\": {\"Literal\": {\"Value\": \"8D\"}}}}}]}}}",
           "filters": "[]"
         },
         {

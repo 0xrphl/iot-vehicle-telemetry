@@ -283,14 +283,14 @@ def _textbox_visual(name: str, title_text: str, subtitle_text: str, x: int, y: i
 
 def _page_header(page_tag: str, page_subtitle: str) -> list:
     return [
-        _image_visual(f"{page_tag}_logo_utp", "logo_utp.png", 16, 10, 128, 56, 100, "#f8fafc"),
+        _image_visual(f"{page_tag}_logo_utp", "logo_utp.png", 16, 10, 134, 56, 100, "#0f172a"),
         _textbox_visual(
             f"{page_tag}_banner",
             "UTP × COLOMBIA RACING TEAM (CRT) — ELECTRIC DELTA-KART TELEMETRY",
             page_subtitle,
-            156, 10, 968, 56, 200,
+            160, 10, 960, 56, 200,
         ),
-        _image_visual(f"{page_tag}_logo_crt", "logo_crt.png", 1136, 10, 128, 56, 300, "#f8fafc"),
+        _image_visual(f"{page_tag}_logo_crt", "logo_crt.png", 1130, 10, 134, 56, 300, "#0f172a"),
     ]
 
 
@@ -554,7 +554,7 @@ def build_dark_theme() -> dict:
 def main() -> None:
     pbi_dir = Path(__file__).resolve().parent
     repo_root = pbi_dir.parent
-    raw_csv = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else (repo_root / "kart_session_0569.csv")
+    raw_csv = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else (repo_root / "data" / "kart_session_0569.csv")
     clean_csv = pbi_dir / "data" / f"{raw_csv.stem}_clean.csv"
 
     ensure_headers_and_clean(raw_csv, clean_csv)

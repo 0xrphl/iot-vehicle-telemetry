@@ -13,6 +13,40 @@ const SUPABASE_ANON_KEY =
   import.meta.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
   'sb_publishable_m6sJshs7hjbYHlE0lUGx9Q_ZM-wXn6e';
 
+// Scientific 3D Rodrigues Gravity-Vector Decomposition for vertically mounted BMI160 PCB
+// Measured static horizontal vector (2026-12-02, 3,761 static rows): u = (-0.1386, -0.9526, -0.2707)
+const MOUNT_U = [-0.1386, -0.9526, -0.2707];
+const MOUNT_R = (() => {
+  const [ux, uy, uz] = MOUNT_U;
+  // v = u x [0, 0, 1] = [uy, -ux, 0]
+  const vx = uy, vy = -ux;
+  const s2 = vx * vx + vy * vy;
+  const k = s2 > 1e-9 ? (1 - uz) / s2 : 0;
+  return [
+    [1 - k * vy * vy, k * vx * vy, vy],
+    [k * vx * vy, 1 - k * vx * vx, -vx],
+    [-vy, vx, 1 - k * s2]
+  ];
+})();
+
+function decomposeAttitudeFromAccel(ax, ay, az, fallbackRoll, fallbackPitch) {
+  const mag = Math.hypot(ax, ay, az);
+  if (mag < 0.2) return { roll: fallbackRoll || 0, pitch: fallbackPitch || 0 };
+  // Detect vertically mounted enclosure (-Y gravity axis) and rotate into upright vehicle frame
+  if (ay < -0.45 && Math.abs(az) < 0.65) {
+    const vx = MOUNT_R[0][0] * ax + MOUNT_R[0][1] * ay + MOUNT_R[0][2] * az;
+    const vy = MOUNT_R[1][0] * ax + MOUNT_R[1][1] * ay + MOUNT_R[1][2] * az;
+    const vz = MOUNT_R[2][0] * ax + MOUNT_R[2][1] * ay + MOUNT_R[2][2] * az;
+    const rollDeg  = (Math.atan2(vy, vz) * 180) / Math.PI;
+    const pitchDeg = (Math.atan2(-vx, Math.hypot(vy, vz)) * 180) / Math.PI;
+    return {
+      roll: Math.max(-45, Math.min(45, +rollDeg.toFixed(2))),
+      pitch: Math.max(-45, Math.min(45, +pitchDeg.toFixed(2)))
+    };
+  }
+  return { roll: fallbackRoll || 0, pitch: fallbackPitch || 0 };
+}
+
 const DEFAULT_TELEMETRY = {
   ts: '2026-12-02T14:26:13Z',
   vbat_mv: 3946,
@@ -141,9 +175,13 @@ export function useTelemetryStream() {
       nextLon += Math.sin(yawRad) * step;
     }
 
+    const decomposed = decomposeAttitudeFromAccel(ax, ay, az, raw.roll, raw.pitch);
+
     const merged = {
       ...latestRef.current,
       ...raw,
+      roll: decomposed.roll,
+      pitch: decomposed.pitch,
       vbat_mv: vbatMv,
       vbat_v: vbatV,
       gyro_temp: gTemp,
