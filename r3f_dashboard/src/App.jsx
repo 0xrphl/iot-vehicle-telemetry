@@ -159,13 +159,6 @@ export default function App() {
               {lang === 'es' ? 'HISTORIAL DÍA' : 'DAY HISTORY'}
             </button>
           </div>
-
-          <button className="btn" style={{ background: '#0284c7', color: '#fff' }} onClick={fixZeroPlane}>
-            {lang === 'es' ? '⊕ FIJAR PLANO 0°–360°' : '⊕ FIX ZERO PLANE (0°–360°)'}
-          </button>
-          <button className="btn btn-tare" onClick={tareNow}>
-            {lang === 'es' ? 'TARAR 0°' : 'TARE 0°'}
-          </button>
         </div>
       </header>
 
