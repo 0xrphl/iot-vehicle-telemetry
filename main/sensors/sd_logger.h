@@ -36,7 +36,7 @@ public:
         File f = SD.open(_logPath, FILE_APPEND);
         if (f) {
             if (f.size() == 0) {
-                f.println("rtc_ts,uptime_ms,vbat_mv,vbat_v,solar_mv,gyro_temp_c,rtc_temp_c,ax,ay,az,gx,gy,gz,roll,pitch,yaw,peak_g,vib_rms,lat,lon,speed_kmh,alt_m,course_deg,sats,gps_fix,sht_temp_c,sht_hum_rh,dew_point_c,hdop,sats_view,ds18_ctrl_c,ds18_motor_c,ina_bus_v,ina_current_a,ina_power_w,ina_energy_wh");
+                f.println("rtc_ts,uptime_ms,vbat_mv,vbat_v,solar_mv,gyro_temp_c,rtc_temp_c,ax,ay,az,gx,gy,gz,roll,pitch,yaw,peak_g,vib_rms,lat,lon,speed_kmh,alt_m,course_deg,sats,gps_fix,sht_temp_c,sht_hum_rh,dew_point_c,hdop,sats_view,ds18_ctrl_c,ds18_motor_c,ina_bus_v,ina_current_a,ina_power_w,ina_energy_wh,espnow_curr_a,espnow_vel_kmh,espnow_omega_rads,espnow_theta_deg");
             }
             f.close();
             t.sdMounted = true;
@@ -58,9 +58,9 @@ public:
             return;
         }
 
-        char csv[420];
+        char csv[480];
         snprintf(csv, sizeof(csv),
-                 "%s,%lu,%u,%.3f,%u,%.1f,%.2f,%.3f,%.3f,%.3f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.3f,%.6f,%.6f,%.1f,%.1f,%.1f,%u,%u,%.2f,%.2f,%.2f,%.1f,%u,%.2f,%.2f,%.3f,%.3f,%.2f,%.3f",
+                 "%s,%lu,%u,%.3f,%u,%.1f,%.2f,%.3f,%.3f,%.3f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.3f,%.6f,%.6f,%.1f,%.1f,%.1f,%u,%u,%.2f,%.2f,%.2f,%.1f,%u,%.2f,%.2f,%.3f,%.3f,%.2f,%.3f,%.3f,%.2f,%.3f,%.2f",
                  t.isoTimestamp, (unsigned long)t.uptimeMs,
                  t.vbatMv, t.vbatV, t.solarMv,
                  t.gyroTempC, t.rtcTempC,
@@ -71,7 +71,8 @@ public:
                  t.shtTempC, t.shtHumRh, t.dewPointC,
                  t.hdop, t.satsInView,
                  t.ds18CtrlC, t.ds18MotorC,
-                 t.inaBusV, t.inaCurrentA, t.inaPowerW, t.inaEnergyWh);
+                 t.inaBusV, t.inaCurrentA, t.inaPowerW, t.inaEnergyWh,
+                 t.espnowCurrA, t.espnowVelKmh, t.espnowOmegaRads, t.espnowThetaDeg);
 
         f.println(csv);
         t.sdRecords++;

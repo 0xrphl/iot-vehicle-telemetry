@@ -11,12 +11,15 @@
 2. **Accelerometer Level & 1g Gravity-Norm Curve**:
    $$a_{k,\text{cal}} = s_k \left(\frac{a_{k,\text{raw}}}{16384.0} - b_{a,k}\right), \quad k \in \{x,y,z\}$$
    On a level horizontal bench: $b_{a,x} = \bar{a}_x$, $b_{a,y} = \bar{a}_y$, $b_{a,z} = \bar{a}_z - 1.000g$, yielding $\|\vec{a}_{\text{cal}}\| = 1.000g$ and `Roll = 0.0°`, `Pitch = 0.0°`.
-3. **Complementary Attitude Fusion**:
-   $$\phi_t = 0.96(\phi_{t-1} + \omega_x \Delta t) + 0.04\,\text{atan2}(a_y, a_z)$$
-   $$\theta_t = 0.96(\theta_{t-1} + \omega_y \Delta t) + 0.04\,\text{atan2}\!\left(-a_x, \sqrt{a_y^2+a_z^2}\right)$$
+3. **One-Click Fixed Zero-Plane & Clockwise `0°–360°` Heading**:
+   - When the hardware enclosure is physically bolted onto the kart, click **"1-Click Fix Zero Plane (0°–360°)"** on either `http://192.168.4.1/` or `http://192.168.4.1/cal` (`POST /cal/imu/level`).
+   - The firmware captures 150 stationary samples (`750 ms`), computes the unit gravity normal $\hat{g}_0 = \bar{\vec{a}} / \|\bar{\vec{a}}\|$, zeros `Roll = 0.0°`, `Pitch = 0.0°`, `Heading = 0.0°`, and persists $\hat{g}_0$, gyro biases, and tare angles in NVS Flash (`bmi160_cal`).
+   - Rotation over the fixed zero plane is computed by projecting calibrated gyro rate onto $\hat{g}_0$:
+     $$\omega_{\text{CW}} = -\left(\vec{\omega}_{\text{cal}} \cdot \hat{g}_0\right), \qquad \psi_{\text{CW}} = \left(\psi_{\text{CW}} + \omega_{\text{CW}}\,\Delta t\right) \bmod 360^\circ \in [0.0^\circ, 360.0^\circ)$$
+   - Turning the kart clockwise increases heading smoothly from `0° → 90° → 180° → 270° → 360° (0°)`.
 
 ## 3. Step-by-Step Engineer Test Procedure
-1. Place the kart chassis or breadboard **completely flat and motionless** on a level table.
-2. Open `http://192.168.4.1/cal` $\rightarrow$ click **"Calibrate Stationary Gyro + Level Accel (150 Samples)"**.
-3. Verify `gyr_noise_rms_dps < 0.15 °/s` and that on the main dashboard (`http://192.168.4.1/`) the **3D Cube sits motionless at `0.0° / 0.0° / 0.0°`** with zero yaw drift!
-4. Tilt +90° Roll and +90° Pitch to verify 1:1 3D Cube tracking; calibration is saved to NVS (`bmi160_cal`) and `/calibration/bmi160_cal.csv` on the SD card.
+1. Bolt or fix the LilyGO enclosure onto the kart chassis and keep the kart **motionless**.
+2. Open `http://192.168.4.1/` (or `/cal`) $\rightarrow$ click **"1-Click Fix Zero Plane (0°–360°)"**.
+3. Verify `gyr_noise_rms_dps < 0.15 °/s` and that the **3D Delta-Kart sits level at `R:0.0° / P:0.0° / CW:0.0°`** with zero yaw drift!
+4. Rotate the kart clockwise `90°`, `180°`, `270°`, `360°` to confirm 1:1 clockwise heading tracking; calibration is saved to NVS (`bmi160_cal`) and `/calibration/bmi160_cal.csv` on the SD card.

@@ -6,7 +6,11 @@
   $$T_{\text{raw}}\,[{}^\circ\text{C}] = -45.0 + 175.0 \times \frac{S_T}{65535.0}, \qquad RH_{\text{raw}}\,[\%\text{RH}] = 100.0 \times \frac{S_{RH}}{65535.0}$$
 
 ## 2. Linear Calibration & Psychrometric Curves
-1. **1-Point Offset or 2-Point Linear Curve**:
+1. **Default Bench-Calibrated Temperature Offset (`SHT31_DEFAULT_TEMP_OFFSET_C`)**:
+   - Confirmed production calibration offset baked into `main/config.h` and `main/sensors/env_sht31.h`:
+     $$b_T = \mathbf{-1.5000\,{}^\circ\text{C}}, \qquad m_T = 1.0000$$
+   - Applied automatically at boot when no custom NVS override is stored, and restored on factory calibration reset.
+2. **1-Point Offset or 2-Point Linear Curve**:
    $$T_{\text{cal}} = m_T \cdot T_{\text{raw}} + b_T, \qquad RH_{\text{cal}} = \text{clamp}(m_H \cdot RH_{\text{raw}} + b_H,\,0,\,100)$$
    - **2-Point Saturated Salt Standards (ASTM E104 @ 25°C)**:
      - Low Point ($\text{MgCl}_2$ slurry): **$32.78\,\%\text{RH}$**

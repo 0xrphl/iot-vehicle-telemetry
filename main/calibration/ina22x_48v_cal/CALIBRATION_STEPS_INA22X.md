@@ -32,3 +32,35 @@
 2. **Configure Shunt & Divider**: Enter exact shunt value in `Ohms` (e.g., `0.100` for onboard `R100`, or `0.00075` for an external `100A / 75mV` kart shunt) and `Divider Ratio` (`1.0` or `2.0`).
 3. **Zero-Current Tare (`0.000 A`)**: With motor/controller load OFF (`0 A`), click **"Zero Current Tare (0.00 A)"** to cancel any µV thermoelectric offset.
 4. **Reference Multimeter / Clamp Trim**: Measure pack voltage with your FNIRSI 2C53T multimeter, enter `Ref Voltage (V)` (and optional `Ref Current (A)` under load), and click **"Calibrate 48V Bus"**: coefficients save to NVS (`ina48_cal`) and append a calibration certificate row to `/calibration/ina22x_48v_cal.csv` on the 32GB MicroSD!
+
+---
+
+## 4. Verified Bench Calibration Constants (`voltaje medido vs voltaje real.xlsx`)
+
+Two bench sweeps were recorded comparing raw `INA228` bus voltage (`V_ina`) against a reference voltmeter (`V_voltimetro`). Using the wide-span 2-point `Segunda Corrida` (`2.8395 V -> 3.310 V` and `4.1352 V -> 4.600 V`), the firmware installs the verified linear correction defaults in `config.h`:
+
+$$V_{\text{corr}} = A \cdot V_{\text{ina}} + B$$
+
+- **$A$ (`INA22X_DEFAULT_VBUS_SCALE`)** = **`0.9956008335`**
+- **$B$ (`INA22X_DEFAULT_VBUS_OFFSET_V`)** = **`+0.4829914332 V`**
+
+### Validation Table (All 10 Bench Points)
+
+| Run | $V_{\text{ina}}$ (V) | $V_{\text{voltimetro}}$ (V) | $V_{\text{corr}} = A\cdot V_{\text{ina}} + B$ (V) | Residual Error (mV) |
+| :--- | :---: | :---: | :---: | :---: |
+| Segunda Corrida #1 | `2.8395` | `3.310` | `3.3100` | `0.00 mV` |
+| Segunda Corrida #2 | `4.1352` | `4.600` | `4.6000` | `0.00 mV` |
+| Primera Corrida #1 | `3.6092` | `4.080` | `4.0763` | `-3.69 mV` |
+| Primera Corrida #2 | `3.6253` | `4.096` | `4.0923` | `-3.66 mV` |
+| Primera Corrida #3 | `3.5824` | `4.057` | `4.0496` | `-7.37 mV` |
+| Primera Corrida #4 | `3.5782` | `4.049` | `4.0455` | `-3.55 mV` |
+| Primera Corrida #5 | `3.5774` | `4.040` | `4.0447` | `+4.65 mV` |
+| Primera Corrida #6 | `3.5400` | `4.011` | `4.0074` | `-3.58 mV` |
+| Primera Corrida #7 | `3.4860` | `3.959` | `3.9537` | `-5.34 mV` |
+| Primera Corrida #8 | `3.4370` | `3.910` | `3.9049` | `-5.13 mV` |
+
+- **2-Point Model Accuracy**: **Max Error = `7.37 mV`**, **RMSE = `4.28 mV`** across all 10 measurements (10-point OLS yields `A = 0.9955961801, B = 0.4857740142`, RMSE = `3.27 mV`, confirming the 2-point constants within `2.8 mV`).
+- **48V Traction Pack Note**: The `+0.483 V` offset `B` reflects the bench series path drop. When wiring directly to the 48V traction pack, verify with a multimeter and re-trim in `/cal` if the diode/path drop is removed.
+- **Attached Reference Artifacts in this Folder**:
+  - `voltaje medido vs voltaje real.xlsx` — Raw Excel calibration workbook
+  - `ina_voltaje_esp32.ino.ino` — Standalone ESP32 INA226/INA228 verification sketch

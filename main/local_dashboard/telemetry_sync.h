@@ -13,6 +13,7 @@
 #include "../sensors/rtc_ds3231.h"
 #include "../sensors/sd_logger.h"
 #include "../sensors/gps_sim7672.h"
+#include "../sensors/espnow_receiver.h"
 #include "../boot_test/self_test.h"
 #include "../calibration/calibration_manager.h"
 #include "MinWebSockets.h"
@@ -30,7 +31,7 @@ public:
     TelemetrySync() : _httpServer(80), _wsServer(81) {}
 
     void begin(KartTelemetry &t, EnvSht31 &sht, TempDs18b20 &ds18, PowerIna22x &ina, ImuBmi160 &imu, RtcDs3231 &rtc,
-               SdLogger &sd, GpsSim7672 &modem, SelfTestEngine &selfTest, CalibrationManager &calMgr) {
+               SdLogger &sd, GpsSim7672 &modem, EspNowReceiver &espnow, SelfTestEngine &selfTest, CalibrationManager &calMgr) {
         _stateRef    = &t;
         _shtRef      = &sht;
         _ds18Ref     = &ds18;
@@ -39,6 +40,7 @@ public:
         _rtcRef      = &rtc;
         _sdRef       = &sd;
         _modemRef    = &modem;
+        _espnowRef   = &espnow;
         _selfTestRef = &selfTest;
         _calMgrRef   = &calMgr;
 
@@ -122,13 +124,15 @@ public:
             USB_OUT.printf("[Wi-Fi] Calibration Lab:     http://%s/cal  OR  http://%s/cal\n",
                            WiFi.localIP().toString().c_str(), WiFi.softAPIP().toString().c_str());
         } else {
-            USB_OUT.printf("\n[Wi-Fi] Starting Standalone SoftAP: %s (%s)\n", WIFI_AP_SSID, WIFI_AP_PASS);
-            WiFi.mode(WIFI_AP);
-            WiFi.softAP(WIFI_AP_SSID, WIFI_AP_PASS);
+            // IMPORTANT: Use WIFI_AP_STA (not WIFI_AP!) on Channel 1 so the STA MAC (e.g. 28:84:85:38:CB:C4)
+            // stays active and receives ESP-NOW packets from Node 1 (ACS758) & Node 2 (Wheel Speed)!
+            USB_OUT.printf("\n[Wi-Fi] Starting Standalone AP+STA (Ch 1): %s (%s)\n", WIFI_AP_SSID, WIFI_AP_PASS);
+            WiFi.mode(WIFI_AP_STA);
+            WiFi.softAP(WIFI_AP_SSID, WIFI_AP_PASS, 1);
             strncpy(t.wifiSsid, WIFI_AP_SSID, sizeof(t.wifiSsid) - 1);
             t.netMode = 3;
-            USB_OUT.printf("[Wi-Fi] AP Dashboard: http://%s/ | Calibration: http://%s/cal\n",
-                           WiFi.softAPIP().toString().c_str(), WiFi.softAPIP().toString().c_str());
+            USB_OUT.printf("[Wi-Fi] AP Dashboard: http://%s/ | Calibration: http://%s/cal | ESP-NOW STA MAC: %s (Ch 1)\n",
+                           WiFi.softAPIP().toString().c_str(), WiFi.softAPIP().toString().c_str(), WiFi.macAddress().c_str());
         }
     }
 
@@ -299,10 +303,37 @@ public:
             bool ok = _modemRef ? _modemRef->restartGnss(m) : false;
             _httpServer.send(200, "application/json", String("{\"restarted\":") + (ok ? "true" : "false") + ",\"mode\":" + String(m) + "}");
         });
+        _httpServer.on("/cal/espnow/wheel", HTTP_POST, [this]() {
+            _httpServer.sendHeader("Access-Control-Allow-Origin", "*");
+            if (!_calMgrRef || !_espnowRef || !_stateRef || !_sdRef) { _httpServer.send(500, "application/json", "{\"ok\":false}"); return; }
+            float d = _httpServer.hasArg("diam") ? _httpServer.arg("diam").toFloat() : ESPNOW_DEFAULT_WHEEL_DIAM_M;
+            _httpServer.send(200, "application/json", _calMgrRef->espnowCal.configureWheelDiameter(d, *_espnowRef, *_stateRef, *_sdRef));
+        });
+        _httpServer.on("/cal/espnow/zero", HTTP_POST, [this]() {
+            _httpServer.sendHeader("Access-Control-Allow-Origin", "*");
+            if (!_calMgrRef || !_espnowRef || !_stateRef || !_sdRef) { _httpServer.send(500, "application/json", "{\"ok\":false}"); return; }
+            _httpServer.send(200, "application/json", _calMgrRef->espnowCal.zeroCurrentNode(*_espnowRef, *_stateRef, *_sdRef));
+        });
+        _httpServer.on("/cal/espnow/bind", HTTP_POST, [this]() {
+            _httpServer.sendHeader("Access-Control-Allow-Origin", "*");
+            if (!_calMgrRef || !_espnowRef || !_stateRef || !_sdRef) { _httpServer.send(500, "application/json", "{\"ok\":false}"); return; }
+            uint8_t nid = _httpServer.hasArg("node") ? (uint8_t)_httpServer.arg("node").toInt() : 1;
+            String mac  = _httpServer.hasArg("mac")  ? _httpServer.arg("mac") : "";
+            _httpServer.send(200, "application/json", _calMgrRef->espnowCal.bindMac(nid, mac, *_espnowRef, *_stateRef, *_sdRef));
+        });
+        _httpServer.on("/cal/espnow/reset", HTTP_POST, [this]() {
+            _httpServer.sendHeader("Access-Control-Allow-Origin", "*");
+            if (!_calMgrRef || !_espnowRef || !_stateRef || !_sdRef) { _httpServer.send(500, "application/json", "{\"ok\":false}"); return; }
+            _httpServer.send(200, "application/json", _calMgrRef->espnowCal.resetFactory(*_espnowRef, *_stateRef, *_sdRef));
+        });
     }
 
     void registerCloudSession(KartTelemetry &t, const String &testJson, const String &calJson, GpsSim7672 &modem) {
         _bootTestJson = testJson;
+#if !ENABLE_SUPABASE_SYNC
+        (void)t; (void)calJson; (void)modem;
+        return;
+#else
         String urlStr = String(SUPABASE_URL);
         if (urlStr.indexOf("YOUR_PROJECT_REF") >= 0) return;
         String endpoint = urlStr + "/rest/v1/kart_sessions";
@@ -349,6 +380,7 @@ public:
                 modem.postToSupabaseViaLte(endpoint, SUPABASE_ANON_KEY, sessWithTest);
             }
         }
+#endif
     }
 
     void loop(KartTelemetry &t) {
@@ -378,10 +410,13 @@ public:
                  "\"sht_ok\":%d,\"sht_raw_t\":%.2f,\"sht_raw_h\":%.2f,\"sht_temp\":%.2f,\"sht_hum\":%.2f,"
                  "\"dew_point\":%.2f,\"vpd_kpa\":%.3f,\"abs_hum\":%.2f,\"cond_margin\":%.2f,"
                  "\"sht_sig_t\":%.3f,\"sht_sig_h\":%.2f,\"sht_settled\":%d,\"sht_crc_ok\":%lu,\"sht_crc_err\":%lu,"
-                 "\"ds18_ok\":%d,\"ds18_pin\":%u,\"ds18_cnt\":%u,\"ds18_ctrl\":%.2f,\"ds18_mot\":%.2f,"
+                 "\"ds18_ok\":%d,\"ds18_line\":%u,\"ds18_pin\":%u,\"ds18_cnt\":%u,\"ds18_ctrl\":%.2f,\"ds18_mot\":%.2f,"
                  "\"ina_ok\":%d,\"ina_chip\":%u,\"ina_v\":%.3f,\"ina_shunt_mv\":%.3f,\"ina_a\":%.3f,\"ina_w\":%.2f,\"ina_wh\":%.3f,"
                  "\"ax\":%.3f,\"ay\":%.3f,\"az\":%.3f,\"gx\":%.2f,\"gy\":%.2f,\"gz\":%.2f,"
-                 "\"roll\":%.2f,\"pitch\":%.2f,\"yaw\":%.2f,\"peak_g\":%.2f,\"vib\":%.3f,"
+                 "\"roll\":%.2f,\"pitch\":%.2f,\"yaw\":%.2f,\"hdg_cw\":%.2f,\"imu_zcal\":%d,\"peak_g\":%.2f,\"vib\":%.3f,"
+                 "\"espnow_ok\":%d,\"espnow_ch\":%u,\"espnow_rx_mac\":\"%s\","
+                 "\"espnow_curr_ok\":%d,\"espnow_curr_a\":%.3f,\"espnow_curr_pkts\":%lu,"
+                 "\"espnow_vel_ok\":%d,\"espnow_vel_kmh\":%.2f,\"espnow_omega\":%.3f,\"espnow_theta\":%.2f,\"espnow_vel_pkts\":%lu,"
                  "\"lat\":%.6f,\"lon\":%.6f,\"spd\":%.1f,\"alt\":%.1f,\"crs\":%.1f,"
                  "\"sats\":%u,\"sats_view\":%u,\"gps_sv\":%u,\"bds_sv\":%u,\"glo_sv\":%u,\"gal_sv\":%u,"
                  "\"cn0_max\":%u,\"hdop\":%.1f,\"fix\":%u,\"utp_dist_m\":%.1f,\"place_ok\":%u,"
@@ -393,10 +428,13 @@ public:
                  t.dewPointC, t.vpdKpa, t.absHumGm3, t.condMarginC,
                  t.shtNoiseTempC, t.shtNoiseHumRh, t.shtSettled ? 1 : 0,
                  (unsigned long)t.shtCrcOk, (unsigned long)t.shtCrcErr,
-                 t.ds18Ready ? 1 : 0, t.ds18Pin, t.ds18Count, t.ds18CtrlC, t.ds18MotorC,
+                 t.ds18Ready ? 1 : 0, t.ds18LineState, t.ds18Pin, t.ds18Count, t.ds18CtrlC, t.ds18MotorC,
                  t.inaReady ? 1 : 0, t.inaChipType, t.inaBusV, t.inaShuntMv, t.inaCurrentA, t.inaPowerW, t.inaEnergyWh,
                  t.ax, t.ay, t.az, t.gx, t.gy, t.gz,
-                 t.roll, t.pitch, t.yaw, t.peakG, t.vibRms,
+                 t.roll, t.pitch, t.yaw, t.headingCwDeg, t.imuZeroPlaneCalibrated ? 1 : 0, t.peakG, t.vibRms,
+                 t.espnowReady ? 1 : 0, t.espnowChannel, t.espnowRxMac,
+                 t.espnowCurrOnline ? 1 : 0, t.espnowCurrA, (unsigned long)t.espnowCurrPkts,
+                 t.espnowVelOnline ? 1 : 0, t.espnowVelKmh, t.espnowOmegaRads, t.espnowThetaDeg, (unsigned long)t.espnowVelPkts,
                  t.lat, t.lon, t.speedKmh, t.altM, t.courseDeg,
                  t.satellites, t.satsInView, t.gpsSvs, t.bdsSvs, t.gloSvs, t.galSvs,
                  t.maxCn0DbHz, t.hdop, t.gpsFix, t.utpDistanceM, t.placeConfirmed,
@@ -410,23 +448,42 @@ public:
         unsigned long now = millis();
         if (now - _lastUsbPrintMs >= 1000) {
             _lastUsbPrintMs = now;
-            USB_OUT.println(outBuf);
+            printUsbChunkedLine(outBuf);
         }
     }
 
+    // Writes arbitrary-length lines to ESP32-S3 Native USB CDC in 128-byte slices so the
+    // 256-byte HWCDC TX FIFO NEVER drops ina_v, ds18, IMU attitude, GNSS, or the newline!
+    static void printUsbChunkedLine(const char *str) {
+        if (!USB_OUT) return;
+        size_t len = strlen(str);
+        size_t pos = 0;
+        while (pos < len) {
+            size_t chunk = (len - pos > 128) ? 128 : (len - pos);
+            USB_OUT.write((const uint8_t *)(str + pos), chunk);
+            pos += chunk;
+            if (pos < len) delayMicroseconds(1800);
+        }
+        USB_OUT.write((const uint8_t *)"\r\n", 2);
+    }
+
     bool syncToSupabaseIfDue(KartTelemetry &t, GpsSim7672 &modem) {
+#if !ENABLE_SUPABASE_SYNC
+        (void)t; (void)modem;
+        return false;
+#else
         String urlStr = String(SUPABASE_URL);
         if (urlStr.indexOf("YOUR_PROJECT_REF") >= 0) return false;
 
         unsigned long now = millis();
         bool isMoving = (t.speedKmh > 1.5f) || (fabs(t.gz) > 3.5f) || (t.peakG > 1.15f);
         // Fast 4s sync during first 3 min (bench/field verification) or when moving; 30s idle heartbeat thereafter
-        unsigned long intervalMs = (now < 180000UL || isMoving) ? 4000UL : 30000UL;
+        unsigned long intervalMs = (now < 180000UL || isMoving) ? SUPABASE_ACTIVE_INTERVAL_MS : SUPABASE_IDLE_INTERVAL_MS;
         if (now - _lastCloudSync < intervalMs) return false;
         _lastCloudSync = now;
 
         String endpoint = urlStr + "/rest/v1/kart_telemetry";
-        char bodyExt[780];
+        char bodyExt[960];
         char bodyLegacy[440];
         buildSupabaseRow(t, bodyExt, sizeof(bodyExt), true);
         buildSupabaseRow(t, bodyLegacy, sizeof(bodyLegacy), false);
@@ -452,6 +509,7 @@ public:
                 http.end();
                 if (code >= 200 && code < 300) {
                     t.cloudSentCount++;
+                    USB_OUT.printf("[Supabase Wi-Fi] Synced row #%lu (HTTP %d)\n", (unsigned long)t.cloudSentCount, code);
                     return true;
                 }
             }
@@ -464,10 +522,12 @@ public:
             }
             if (ok) {
                 t.cloudSentCount++;
+                USB_OUT.printf("[Supabase 4G LTE] Synced row #%lu (HTTP %d)\n", (unsigned long)t.cloudSentCount, lteCode);
                 return true;
             }
         }
         return false;
+#endif
     }
 
 private:
@@ -481,6 +541,7 @@ private:
     RtcDs3231 *_rtcRef = nullptr;
     SdLogger *_sdRef = nullptr;
     GpsSim7672 *_modemRef = nullptr;
+    EspNowReceiver *_espnowRef = nullptr;
     SelfTestEngine *_selfTestRef = nullptr;
     CalibrationManager *_calMgrRef = nullptr;
     unsigned long _lastCloudSync = 0;
@@ -557,6 +618,14 @@ private:
                          ",\"ina_bus_v\":null,\"ina_current_a\":null,\"ina_power_w\":null,\"ina_energy_wh\":null");
             }
 
+            char espnowFields[150];
+            snprintf(espnowFields, sizeof(espnowFields),
+                     ",\"espnow_curr_a\":%s,\"espnow_vel_kmh\":%s,\"espnow_omega_rads\":%s,\"espnow_theta_deg\":%s",
+                     t.espnowCurrPkts > 0 ? String(t.espnowCurrA, 3).c_str() : "null",
+                     t.espnowVelPkts  > 0 ? String(t.espnowVelKmh, 2).c_str() : "null",
+                     t.espnowVelPkts  > 0 ? String(t.espnowOmegaRads, 3).c_str() : "null",
+                     t.espnowVelPkts  > 0 ? String(t.espnowThetaDeg, 2).c_str() : "null");
+
             snprintf(buf, sz,
                      "{%s\"rtc_ts\":\"%s\",\"vbat_mv\":%u,\"solar_mv\":%u,"
                      "\"gyro_temp_c\":%.1f,\"rtc_temp_c\":%.2f,"
@@ -564,14 +633,14 @@ private:
                      "\"roll\":%.2f,\"pitch\":%.2f,\"yaw\":%.2f,\"peak_g\":%.2f,\"vib_rms\":%.3f,"
                      "\"lat\":%.6f,\"lon\":%.6f,\"speed_kmh\":%.1f,\"alt_m\":%.1f,\"course_deg\":%.1f,"
                      "\"sats\":%u,\"gps_fix\":%u,\"sd_kb\":%lu,\"rssi\":%d,\"net_mode\":%u"
-                     "%s%s,\"sats_view\":%u%s%s}",
+                     "%s%s,\"sats_view\":%u%s%s%s}",
                      sessPrefix, t.isoTimestamp, t.vbatMv, t.solarMv,
                      t.gyroTempC, t.rtcTempC,
                      t.ax, t.ay, t.az, t.gx, t.gy, t.gz,
                      t.roll, t.pitch, t.yaw, t.peakG, t.vibRms,
                      t.lat, t.lon, t.speedKmh, t.altM, t.courseDeg,
                      t.satellites, t.gpsFix, (unsigned long)t.sdLogKb, (int)t.rssi, t.netMode,
-                     shtFields, hdopField, t.satsInView, ds18Fields, inaFields);
+                     shtFields, hdopField, t.satsInView, ds18Fields, inaFields, espnowFields);
         } else {
             snprintf(buf, sz,
                      "{%s\"rtc_ts\":\"%s\",\"vbat_mv\":%u,\"solar_mv\":%u,"
@@ -611,8 +680,8 @@ private:
         wire1 += "]";
 
         String cal  = (_shtRef && _stateRef) ? _shtRef->buildCalibrationJson(*_stateRef) : "{}";
-        String allC = (_calMgrRef && _rtcRef && _imuRef && _shtRef && _ds18Ref && _inaRef && _stateRef)
-                      ? _calMgrRef->buildAllCalibrationsJson(*_rtcRef, *_imuRef, *_shtRef, *_ds18Ref, *_inaRef, *_stateRef)
+        String allC = (_calMgrRef && _rtcRef && _imuRef && _shtRef && _ds18Ref && _inaRef && _espnowRef && _stateRef)
+                      ? _calMgrRef->buildAllCalibrationsJson(*_rtcRef, *_imuRef, *_shtRef, *_ds18Ref, *_inaRef, *_espnowRef, *_stateRef)
                       : "{}";
         String ip   = (WiFi.status() == WL_CONNECTED) ? WiFi.localIP().toString() : WiFi.softAPIP().toString();
         String apIp = WiFi.softAPIP().toString();

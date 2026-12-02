@@ -14,8 +14,8 @@
 struct Ina48vCalibration {
     float shuntOhms        = INA22X_DEFAULT_SHUNT_OHM;
     float vbusDividerRatio = 1.0000f; // 1.0 for INA228 (85V direct), 2.0 if 2:1 divider used on INA226
-    float vbusScale        = 1.0000f;
-    float vbusOffsetV      = 0.0000f;
+    float vbusScale        = INA22X_DEFAULT_VBUS_SCALE;    // 0.9956008335f (voltaje medido vs voltaje real.xlsx)
+    float vbusOffsetV      = INA22X_DEFAULT_VBUS_OFFSET_V; // 0.4829914332f (RMSE = 4.28 mV across 10 pts)
     float currScale        = 1.0000f;
     float currOffsetA      = 0.0000f; // Zero-load current tare (A)
     bool  invertCurrent    = false;
@@ -361,8 +361,8 @@ private:
         if (p.begin("ina48_cal", true)) {
             _cal.shuntOhms        = p.getFloat("shunt", INA22X_DEFAULT_SHUNT_OHM);
             _cal.vbusDividerRatio = p.getFloat("vdiv",  1.0000f);
-            _cal.vbusScale        = p.getFloat("vscl",  1.0000f);
-            _cal.vbusOffsetV      = p.getFloat("voff",  0.0000f);
+            _cal.vbusScale        = p.getFloat("vscl",  INA22X_DEFAULT_VBUS_SCALE);
+            _cal.vbusOffsetV      = p.getFloat("voff",  INA22X_DEFAULT_VBUS_OFFSET_V);
             _cal.currScale        = p.getFloat("iscl",  1.0000f);
             _cal.currOffsetA      = p.getFloat("ioff",  0.0000f);
             _cal.invertCurrent    = p.getBool("inv",    false);

@@ -105,6 +105,8 @@ public:
             if (!sendATWait("AT+CGNSSMODE=15", "OK", 400)) {
                 sendATWait("AT+CGNSSMODE=15,1", "OK", 400);
             }
+            // Stream NMEA continuously on SerialAT so GSV sky visibility & SNR update with zero blocking!
+            sendATWait("AT+CGNSSTST=1", "OK", 300);
             USB_OUT.println(F("[GNSS] Active Antenna 3.3V LNA ON + Multi-GNSS (GPS+GLO+GAL+BDS) Ready"));
         }
         return _gnssEnabled;
@@ -158,20 +160,17 @@ public:
         if (!_gnssEnabled) enableGnss(t);
 
         _pollCounter++;
-        if ((_pollCounter % 10) == 0) updateCellularSignal(t);
 
-        while (SerialAT.available()) SerialAT.read();
+        // Drain any background NMEA sentences already sitting in SerialAT RX buffer (zero blocking!)
+        drainNmeaBuffer(t);
+
+        if ((_pollCounter % 15) == 0) updateCellularSignal(t);
+
         SerialAT.println("AT+CGNSSINFO");
-
-        String line = readLineWithPrefix("+CGNSSINFO:", 350);
+        String line = readLineWithPrefixAndParseNmea("+CGNSSINFO:", 140, t);
         if (line.length() > 11) {
             _lastRawCgnss = line;
             parseCgnssInfo(line, t, rtc, allowRtcSync);
-        }
-
-        // Pre-fix NMEA satellite visibility & SNR inspector when gpsFix == 0
-        if (t.gpsFix == 0 && (_pollCounter % 3) == 1) {
-            samplePreFixNmeaSatellites(t);
         }
     }
 
@@ -191,8 +190,11 @@ public:
         }
 
         sendATWait("AT+HTTPPARA=\"CONTENT\",\"application/json\"", "OK", 300);
-        String keyHdr = "AT+HTTPPARA=\"USERDATA\",\"apikey: " + anonKey + "\\r\\nAuthorization: Bearer " + anonKey + "\\r\\nPrefer: return=minimal\"";
-        sendATWait(keyHdr.c_str(), "OK", 400);
+        // SIM7670G/7672G requires one header per AT+HTTPPARA="USERDATA" call (does NOT parse literal \r\n)
+        String hdr1 = "AT+HTTPPARA=\"USERDATA\",\"apikey: " + anonKey + "\"";
+        String hdr2 = "AT+HTTPPARA=\"USERDATA\",\"Prefer: return=minimal\"";
+        sendATWait(hdr1.c_str(), "OK", 400);
+        sendATWait(hdr2.c_str(), "OK", 400);
 
         String dataCmd = "AT+HTTPDATA=" + String(jsonPayload.length()) + ",5000";
         if (!sendATWait(dataCmd.c_str(), "DOWNLOAD", 1500)) {
@@ -262,30 +264,59 @@ private:
         if (rc > 0) t.lteRegStatus = (uint8_t)regLine.substring(rc + 1, rc + 3).toInt();
     }
 
-    void samplePreFixNmeaSatellites(KartTelemetry &t) {
-        if (!sendATWait("AT+CGNSSTST=1", "OK", 250)) return;
-        uint8_t gp = 0, gl = 0, ga = 0, gb = 0, gn = 0, peakSnr = 0;
-        unsigned long t0 = millis();
+    uint8_t _gsvGp = 0, _gsvGl = 0, _gsvGa = 0, _gsvGb = 0, _gsvGn = 0, _gsvPeakSnr = 0;
+    unsigned long _lastGsvCommitMs = 0;
+    String _nmeaAccum = "";
+
+    void feedNmeaLine(const String &rawLine, KartTelemetry &t) {
+        if (rawLine.length() > 10 && rawLine.charAt(0) == '$' && rawLine.indexOf("GSV,") == 3) {
+            parseGsvSentence(rawLine, _gsvGp, _gsvGl, _gsvGa, _gsvGb, _gsvGn, _gsvPeakSnr);
+            unsigned long now = millis();
+            if (now - _lastGsvCommitMs >= 950) {
+                _lastGsvCommitMs = now;
+                uint16_t totalView = (uint16_t)_gsvGp + _gsvGl + _gsvGa + _gsvGb;
+                if (totalView == 0 && _gsvGn > 0) totalView = _gsvGn;
+                t.satsInView = (uint8_t)((totalView > 99) ? 99 : totalView);
+                if (t.gpsFix == 0) {
+                    t.gpsSvs = _gsvGp; t.gloSvs = _gsvGl; t.galSvs = _gsvGa; t.bdsSvs = _gsvGb;
+                }
+                t.maxCn0DbHz = _gsvPeakSnr;
+                _gsvGp = _gsvGl = _gsvGa = _gsvGb = _gsvGn = _gsvPeakSnr = 0;
+            }
+        }
+    }
+
+    void drainNmeaBuffer(KartTelemetry &t) {
+        while (SerialAT.available()) {
+            char c = (char)SerialAT.read();
+            if (c == '\n') {
+                _nmeaAccum.trim();
+                if (_nmeaAccum.length() > 0) feedNmeaLine(_nmeaAccum, t);
+                _nmeaAccum = "";
+            } else if (c != '\r' && _nmeaAccum.length() < 140) {
+                _nmeaAccum += c;
+            }
+        }
+    }
+
+    String readLineWithPrefixAndParseNmea(const char *prefix, uint32_t timeoutMs, KartTelemetry &t) {
+        unsigned long start = millis();
         String line = "";
-        while (millis() - t0 < 850) {
+        while (millis() - start < timeoutMs) {
             while (SerialAT.available()) {
                 char c = (char)SerialAT.read();
                 if (c == '\n') {
                     line.trim();
-                    if (line.length() > 10 && line.indexOf("GSV,") == 3) {
-                        parseGsvSentence(line, gp, gl, ga, gb, gn, peakSnr);
-                    }
+                    if (line.startsWith(prefix)) return line;
+                    if (line.length() > 0) feedNmeaLine(line, t);
                     line = "";
-                } else if (c != '\r') line += c;
+                } else if (c != '\r' && line.length() < 180) {
+                    line += c;
+                }
             }
-            delay(2);
+            delay(1);
         }
-        sendATWait("AT+CGNSSTST=0", "OK", 250);
-        while (SerialAT.available()) SerialAT.read();
-        uint16_t totalView = (uint16_t)gp + gl + ga + gb;
-        if (totalView == 0 && gn > 0) totalView = gn;
-        t.satsInView = (uint8_t)((totalView > 99) ? 99 : totalView);
-        t.maxCn0DbHz = peakSnr;
+        return "";
     }
 
     static void parseGsvSentence(const String &nmea, uint8_t &gp, uint8_t &gl, uint8_t &ga, uint8_t &gb, uint8_t &gn, uint8_t &peakSnr) {
@@ -365,10 +396,15 @@ private:
         return "";
     }
 
-    static double nmeaToDecimal(double ddmm, char indicator) {
-        int deg = (int)(ddmm / 100.0);
-        double mins = ddmm - (deg * 100.0);
-        double dec = (double)deg + (mins / 60.0);
+    static double nmeaToDecimal(double val, char indicator, bool isDecimalDeg) {
+        double dec = 0.0;
+        if (isDecimalDeg) {
+            dec = fabs(val);
+        } else {
+            int deg = (int)(val / 100.0);
+            double mins = val - (deg * 100.0);
+            dec = (double)deg + (mins / 60.0);
+        }
         if (indicator == 'S' || indicator == 'W') dec = -dec;
         return dec;
     }
@@ -395,13 +431,19 @@ private:
         uint8_t fixMode = (uint8_t)fields[0].toInt();
         t.gpsFix = fixMode;
 
-        t.gpsSvs = (uint8_t)fields[1].toInt();
-        t.bdsSvs = (uint8_t)fields[2].toInt();
-        t.gloSvs = (uint8_t)fields[3].toInt();
-        t.galSvs = (latIdx == 5) ? (uint8_t)fields[4].toInt() : 0;
+        uint8_t cGps = (uint8_t)fields[1].toInt();
+        uint8_t cBds = (uint8_t)fields[2].toInt();
+        uint8_t cGlo = (uint8_t)fields[3].toInt();
+        uint8_t cGal = (latIdx == 5) ? (uint8_t)fields[4].toInt() : 0;
+        uint8_t usedSats = (uint8_t)(cGps + cBds + cGlo + cGal);
 
-        uint8_t usedSats = (uint8_t)(t.gpsSvs + t.bdsSvs + t.gloSvs + t.galSvs);
         t.satellites = usedSats;
+        if (fixMode >= 2 || usedSats > 0) {
+            t.gpsSvs = cGps;
+            t.bdsSvs = cBds;
+            t.gloSvs = cGlo;
+            t.galSvs = cGal;
+        }
         if (usedSats > t.satsInView) t.satsInView = usedSats;
 
         if ((fixMode == 2 || fixMode == 3) && fields[latIdx].length() > 0 && fields[latIdx + 2].length() > 0) {
@@ -410,8 +452,11 @@ private:
             double rawLon = fields[latIdx + 2].toDouble();
             char ew = fields[latIdx + 3].length() > 0 ? fields[latIdx + 3].charAt(0) : 'W';
 
-            t.lat       = nmeaToDecimal(rawLat, ns);
-            t.lon       = nmeaToDecimal(rawLon, ew);
+            // SIM7672G AT+CGNSSINFO outputs decimal degrees (e.g. 4.79556, 75.69096), whereas
+            // older SIM7600/NMEA outputs DDMM.MMMM (e.g. 0447.7336, 07541.4576). Auto-detect cleanly:
+            bool isDecimalDeg = (fabs(rawLat) <= 90.0 && fabs(rawLon) <= 180.0);
+            t.lat       = nmeaToDecimal(rawLat, ns, isDecimalDeg);
+            t.lon       = nmeaToDecimal(rawLon, ew, isDecimalDeg);
             t.altM      = fields[latIdx + 6].toFloat();
             t.speedKmh  = fields[latIdx + 7].toFloat() * 1.852f;
             t.courseDeg = fields[latIdx + 8].toFloat();

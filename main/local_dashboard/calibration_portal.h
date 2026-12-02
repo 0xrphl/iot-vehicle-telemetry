@@ -120,11 +120,11 @@ R"rawliteral(
   </div>
 
   <div class="card">
-    <h2>4. BMI160 6-DOF Gyro + Accel &amp; DS3231 TCXO Clock Calibration</h2>
-    <label><b>BMI160 Stationary Zero-Bias &amp; Level 1g Calibration</b> (Keep kart/board flat &amp; still for 0.8s)</label>
+    <h2>4. BMI160 6-DOF Zero-Plane (0°–360° CW) &amp; DS3231 TCXO Clock Calibration</h2>
+    <label><b>1-Click Fixed Zero-Plane + Clockwise 0°–360° Heading</b> (Bolt enclosure on kart &amp; keep still 0.8s)</label>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-      <button class="ok" onclick="gnssCmd('/cal/imu/level')">Calibrate Gyro Bias + Level Accel (150 Samples)</button>
-      <button class="sec" onclick="gnssCmd('/cal/imu/tare')">Tare 3D Cube (0°/0°/0°)</button>
+      <button class="ok" onclick="gnssCmd('/cal/imu/level')">1-Click Fix Zero Plane &amp; 0°–360° CW (150 Samples)</button>
+      <button class="sec" onclick="gnssCmd('/cal/imu/tare')">Zero CW Heading (0.0°)</button>
       <button class="warn" onclick="gnssCmd('/cal/imu/reset')">Reset IMU Cal</button>
     </div>
 
@@ -192,8 +192,28 @@ R"rawliteral(
     </div>
   </div>
 
+  <div class="card">
+    <h2>7. ESP-NOW 2-Node Wireless Receiver (Node 1: Current | Node 2: Vel &amp; θ̇)</h2>
+    <div class="kv">
+      <div class="box"><div class="k">LilyGO RX MAC / Ch</div><div class="v" id="enMac" style="font-size:11px;color:#38bdf8">--</div></div>
+      <div class="box"><div class="k">Node 1 Current</div><div class="v" id="enCurr" style="color:#f59e0b">-- A</div></div>
+      <div class="box"><div class="k">Node 2 Vel / θ̇</div><div class="v" id="enVel" style="color:#10b981">--</div></div>
+    </div>
+    <div class="row2">
+      <input type="number" step="0.01" id="enDiam" placeholder="Wheel Diameter m (default 0.80)">
+      <input type="text" id="enMacIn" placeholder="Node MAC AA:BB:CC:DD:EE:FF" style="width:100%;background:#090d16;border:1px solid #334155;color:#fff;padding:6px 8px;border-radius:5px;font-size:12px">
+    </div>
+    <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
+      <button onclick="applyEnDiam()">Save Wheel Ø (m)</button>
+      <button class="ok" onclick="gnssCmd('/cal/espnow/zero')">Zero Node 1 Current</button>
+      <button class="sec" onclick="bindEnMac(1)">Bind Node 1 (Curr)</button>
+      <button class="sec" onclick="bindEnMac(2)">Bind Node 2 (Vel)</button>
+      <button class="warn" onclick="gnssCmd('/cal/espnow/reset')">Reset ESP-NOW</button>
+    </div>
+  </div>
+
   <div class="card" style="grid-column:1/-1">
-    <h2>7. Live Multi-Sensor Calibration Certificates, Quad-Bus Scan &amp; Preserved SD CSVs</h2>
+    <h2>8. Live Multi-Sensor Calibration Certificates, Quad-Bus Scan &amp; Preserved SD CSVs</h2>
     <pre id="diagOut">Loading /diag hardware &amp; calibration report...</pre>
   </div>
 </div>
@@ -239,6 +259,9 @@ async function poll(){
     $('inaChipV').innerText=d.ina_ok?(cn+' '+(d.ina_v||0).toFixed(2)+'V'):'NO ACK (IO6/7)';
     $('inaCurS').innerText=d.ina_ok?((d.ina_a||0).toFixed(2)+'A / '+(d.ina_shunt_mv||0).toFixed(2)+'mV'):'--';
     $('inaPowE').innerText=d.ina_ok?((d.ina_w||0).toFixed(1)+'W / '+(d.ina_wh||0).toFixed(2)+'Wh'):'--';
+    $('enMac').innerText=(d.espnow_rx_mac||'--')+' (Ch'+(d.espnow_ch||1)+')';
+    $('enCurr').innerText=(d.espnow_curr_ok?(d.espnow_curr_a||0).toFixed(2)+' A':'WAIT ('+(d.espnow_curr_pkts||0)+')');
+    $('enVel').innerText=(d.espnow_vel_ok?((d.espnow_vel_kmh||0).toFixed(1)+'km/h | '+(d.espnow_omega||0).toFixed(2)+'r/s'):'WAIT ('+(d.espnow_vel_pkts||0)+')');
   }catch(e){}
 }
 async function loadDiag(){
@@ -311,6 +334,16 @@ async function applyInaShunt(){
 async function applyInaRef(){
   const rv=$('inaRefV').value,ra=$('inaRefA').value;
   const r=await fetch('/cal/ina/ref?ref_v='+encodeURIComponent(rv)+'&ref_a='+encodeURIComponent(ra),{method:'POST'});
+  $('diagOut').innerText=await r.text();poll();
+}
+async function applyEnDiam(){
+  const d=$('enDiam').value||'0.80';
+  const r=await fetch('/cal/espnow/wheel?diam='+encodeURIComponent(d),{method:'POST'});
+  $('diagOut').innerText=await r.text();poll();
+}
+async function bindEnMac(n){
+  const m=$('enMacIn').value||'';
+  const r=await fetch('/cal/espnow/bind?node='+n+'&mac='+encodeURIComponent(m),{method:'POST'});
   $('diagOut').innerText=await r.text();poll();
 }
 setInterval(poll,1000);poll();loadDiag();

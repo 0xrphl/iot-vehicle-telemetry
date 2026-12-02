@@ -8,7 +8,21 @@ export function DarkLeafletMapWithKart({ telemetry, gpsPoints, roll, pitch, yaw 
   const mapInstance = useRef(null);
   const polylineRef = useRef(null);
   const markerRef = useRef(null);
+  const accCircleRef = useRef(null);
   const pointLayerGroup = useRef(null);
+
+  const handlePingGps = () => {
+    const map = mapInstance.current;
+    if (!map) return;
+    map.setView([telemetry.lat, telemetry.lon], 18, { animate: true });
+    L.circleMarker([telemetry.lat, telemetry.lon], {
+      radius: 14,
+      color: '#10b981',
+      fillColor: '#10b981',
+      fillOpacity: 0.22,
+      weight: 2
+    }).addTo(pointLayerGroup.current || map);
+  };
 
   // Initialize Dark-Mode Leaflet Map once
   useEffect(() => {
@@ -35,6 +49,22 @@ export function DarkLeafletMapWithKart({ telemetry, gpsPoints, roll, pitch, yaw 
 
     pointLayerGroup.current = L.layerGroup().addTo(map);
 
+    // UTP Campus Geodetic Benchmark Reference Marker
+    L.circleMarker([4.79520, -75.68860], {
+      radius: 6,
+      color: '#f59e0b',
+      fillColor: '#f59e0b',
+      fillOpacity: 0.35,
+      weight: 2
+    }).addTo(map).bindTooltip('UTP Benchmark (4.79520, -75.68860)');
+
+    accCircleRef.current = L.circle([telemetry.lat, telemetry.lon], {
+      radius: 15,
+      color: '#38bdf8',
+      fillOpacity: 0.10,
+      weight: 1
+    }).addTo(map);
+
     markerRef.current = L.circleMarker([telemetry.lat, telemetry.lon], {
       radius: 8,
       color: '#f43f5e',
@@ -58,6 +88,10 @@ export function DarkLeafletMapWithKart({ telemetry, gpsPoints, roll, pitch, yaw 
 
     polylineRef.current.setLatLngs(gpsPoints);
     markerRef.current.setLatLng([telemetry.lat, telemetry.lon]);
+    if (accCircleRef.current) {
+      accCircleRef.current.setLatLng([telemetry.lat, telemetry.lon]);
+      accCircleRef.current.setRadius(Math.min(120, Math.max(4, (telemetry.hdop || 2.5) * 4)));
+    }
 
     // Render individual GPS breadcrumb points along the path
     if (pointLayerGroup.current) {
@@ -79,11 +113,20 @@ export function DarkLeafletMapWithKart({ telemetry, gpsPoints, roll, pitch, yaw 
 
   return (
     <div className="glass-stage">
-      <div className="stage-badge">
+      <div className="stage-badge" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
         <span>DARK LEAFLET GPS POINTS + 3D R3F KART OVERLAY</span>
         <span className="sub">
-          {telemetry.fix >= 2 ? `3D GNSS LOCK (${telemetry.sats} SVs)` : 'IMU DEAD-RECKONING'}
+          {telemetry.fix >= 2
+            ? `${telemetry.fix}D GNSS (${telemetry.sats}/${telemetry.sats_view || telemetry.sats} SV · HDOP ${(telemetry.hdop || 1).toFixed(1)})`
+            : `SCANNING (${telemetry.sats_view || 0} SV · ${telemetry.cn0_max || 0} dBHz)`}
         </span>
+        <button
+          className="btn"
+          style={{ padding: '2px 7px', fontSize: '10px', pointerEvents: 'auto', background: '#0284c7', color: '#fff' }}
+          onClick={handlePingGps}
+        >
+          📍 Ping GPS
+        </button>
       </div>
 
       {/* Dark-Mode Leaflet Map Container */}

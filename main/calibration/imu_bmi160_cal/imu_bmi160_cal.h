@@ -58,29 +58,38 @@ public:
             return "{\"ok\":false,\"error\":\"CHASSIS_MOVING_KEEP_STILL\",\"rms_gz\":" + String(rmsGz, 3) + "}";
         }
 
+        // Capture the kart's fixed Zero-Plane unit gravity normal (g0) so clockwise rotation
+        // (0.0 .. 360.0 deg) is projected strictly onto the mounted horizontal plane
+        float gNorm = sqrtf(meanAx * meanAx + meanAy * meanAy + meanAz * meanAz);
+        float g0x = (gNorm > 0.2f) ? (meanAx / gNorm) : 0.0f;
+        float g0y = (gNorm > 0.2f) ? (meanAy / gNorm) : 0.0f;
+        float g0z = (gNorm > 0.2f) ? (meanAz / gNorm) : 1.0f;
+
         // Level horizontal reference: ax -> 0g, ay -> 0g, az -> +1.000g (or -1.000g if inverted)
         float targetAz = (meanAz >= 0.0f) ? 1.0f : -1.0f;
         float abx = meanAx;
         float aby = meanAy;
         float abz = meanAz - targetAz;
 
-        imu.setCalibrationParams(gbx, gby, gbz, abx, aby, abz, 1.0f, 1.0f, 1.0f, t.gyroTempC, 0.0f, 0.0f);
+        imu.setCalibrationParams(gbx, gby, gbz, abx, aby, abz, 1.0f, 1.0f, 1.0f,
+                                 t.gyroTempC, 0.0f, 0.0f, g0x, g0y, g0z, true);
         imu.update(t);
         imu.tareAttitude();
         imu.update(t);
 
-        char csv[220];
-        snprintf(csv, sizeof(csv), "%s,%d,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.2f",
-                 t.isoTimestamp, valid, gbx, gby, gbz, abx, aby, abz, rmsGz, t.gyroTempC);
+        char csv[260];
+        snprintf(csv, sizeof(csv), "%s,%d,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.2f",
+                 t.isoTimestamp, valid, gbx, gby, gbz, abx, aby, abz, g0x, g0y, g0z, rmsGz, t.gyroTempC);
         sd.logCalibrationCsv("bmi160_cal",
-                             "utc_ts,samples,gyr_bx,gyr_by,gyr_bz,acc_bx,acc_by,acc_bz,gyr_rms_z,die_temp_c",
+                             "utc_ts,samples,gyr_bx,gyr_by,gyr_bz,acc_bx,acc_by,acc_bz,g0x,g0y,g0z,gyr_rms_z,die_temp_c",
                              String(csv));
 
-        char out[360];
+        char out[420];
         snprintf(out, sizeof(out),
-                 "{\"ok\":true,\"samples\":%d,\"gyr_bias_dps\":[%.3f,%.3f,%.3f],"
-                 "\"acc_bias_g\":[%.4f,%.4f,%.4f],\"gyr_noise_rms_dps\":%.4f,\"cal_temp_c\":%.1f}",
-                 valid, gbx, gby, gbz, abx, aby, abz, rmsGz, t.gyroTempC);
+                 "{\"ok\":true,\"zero_plane_fixed\":true,\"heading_cw_deg\":0.0,\"samples\":%d,"
+                 "\"gyr_bias_dps\":[%.3f,%.3f,%.3f],\"acc_bias_g\":[%.4f,%.4f,%.4f],"
+                 "\"zero_plane_normal\":[%.4f,%.4f,%.4f],\"gyr_noise_rms_dps\":%.4f,\"cal_temp_c\":%.1f}",
+                 valid, gbx, gby, gbz, abx, aby, abz, g0x, g0y, g0z, rmsGz, t.gyroTempC);
         return String(out);
     }
 

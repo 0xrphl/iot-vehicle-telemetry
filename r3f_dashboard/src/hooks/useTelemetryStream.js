@@ -14,12 +14,35 @@ const SUPABASE_ANON_KEY =
   'sb_publishable_m6sJshs7hjbYHlE0lUGx9Q_ZM-wXn6e';
 
 const DEFAULT_TELEMETRY = {
-  ts: '2026-11-08T17:00:00Z',
+  ts: '2026-11-27T12:46:55Z',
   vbat_mv: 4040,
   vbat_v: 4.040,
   solar_mv: 0,
-  gyro_temp: 30.2,
-  rtc_temp: 29.85,
+  gyro_temp: 26.3,
+  rtc_temp: 24.00,
+  sht_ok: 1,
+  sht_temp: 24.60,
+  sht_hum: 79.5,
+  dew_point: 20.8,
+  vpd_kpa: 0.63,
+  ds18_ok: 1,
+  ds18_pin: 15,
+  ds18_ctrl: 23.25,
+  ds18_mot: 0.0,
+  ina_ok: 1,
+  ina_v: 4.084,
+  ina_a: 0.0,
+  ina_w: 0.0,
+  ina_wh: 0.0,
+  espnow_ok: 1,
+  espnow_ch: 1,
+  espnow_rx_mac: 'B8:BB:11:58:60:B8',
+  espnow_curr_ok: 0,
+  espnow_curr_a: 0.0,
+  espnow_vel_ok: 0,
+  espnow_vel_kmh: 0.0,
+  espnow_omega: 0.0,
+  espnow_theta: 0.0,
   ax: 0.008,
   ay: -0.105,
   az: 1.015,
@@ -29,28 +52,46 @@ const DEFAULT_TELEMETRY = {
   roll: 0.0,
   pitch: 0.0,
   yaw: 0.0,
+  hdg_cw: 0.0,
+  imu_zcal: 0,
   peak_g: 1.02,
   vib: 0.012,
   lat: 4.79520,
   lon: -75.68860,
   spd: 0.0,
-  alt: 1411.0,
+  alt: 1445.0,
   crs: 0.0,
   sats: 9,
+  sats_view: 12,
+  gps_sv: 6,
+  bds_sv: 3,
+  glo_sv: 2,
+  gal_sv: 1,
+  cn0_max: 34,
+  hdop: 1.1,
   fix: 3,
+  utp_dist_m: 12.0,
+  place_ok: 1,
   sd_ok: 1,
   sd_kb: 24,
   sd_rec: 180,
-  boot: 1,
+  boot: 546,
   rssi: -52,
   net: 1,
-  cloud: 12
+  wifi_ssid: 'Kart-Cal-Lab',
+  cloud: 1288
 };
 
 export function useTelemetryStream() {
   const [telemetry, setTelemetry] = useState(DEFAULT_TELEMETRY);
+  const [bist, setBist] = useState(null);
   const [connected, setConnected] = useState(false);
-  const [wsPortUsed, setWsPortUsed] = useState(8081);
+  const [wsPortUsed, setWsPortUsed] = useState(81);
+  const [espHost, setEspHost] = useState(() => {
+    const h = window.location.hostname || '';
+    if (h.startsWith('192.168.') || h.startsWith('10.')) return h;
+    return localStorage.getItem('kart-esp-host') || '192.168.4.1';
+  });
   const [hz, setHz] = useState(0);
   const [dataSource, setDataSource] = useState('LOCAL_WS'); // 'LOCAL_WS' | 'SUPABASE' | 'HISTORY'
   const [supabaseStatus, setSupabaseStatus] = useState('SYNCED');
@@ -139,16 +180,19 @@ export function useTelemetryStream() {
   }, []);
 
   useEffect(() => {
+    if (dataSource !== 'LOCAL_WS') return;
     let ws = null;
     let retryTimer = null;
+    let httpTimer = null;
+    let bistTimer = null;
     let unmounted = false;
 
     const connect = () => {
       if (unmounted) return;
-      const host = window.location.hostname || '127.0.0.1';
+      const host = espHost || window.location.hostname || '192.168.4.1';
       const isLocal = host === 'localhost' || host === '127.0.0.1' || host.startsWith('192.168.') || host.startsWith('10.');
       if (window.location.protocol === 'https:' && !isLocal) return;
-      const port = window.location.port === '80' || window.location.port === '' ? 81 : 8081;
+      const port = (host === 'localhost' || host === '127.0.0.1') ? 8081 : 81;
       setWsPortUsed(port);
 
       try {
@@ -178,12 +222,64 @@ export function useTelemetryStream() {
     };
 
     connect();
+
+    // Live /test BIST poller when on HTTP local network
+    if (window.location.protocol === 'http:') {
+      const pollBist = async () => {
+        try {
+          const r = await fetch(`http://${espHost}/test`);
+          if (r.ok && !unmounted) setBist(await r.json());
+        } catch (_) {}
+      };
+      pollBist();
+      bistTimer = setInterval(pollBist, 3500);
+    }
+
     return () => {
       unmounted = true;
       if (retryTimer) clearTimeout(retryTimer);
+      if (httpTimer) clearInterval(httpTimer);
+      if (bistTimer) clearInterval(bistTimer);
       if (ws) ws.close();
     };
-  }, [pushSample]);
+  }, [dataSource, espHost, pushSample]);
+
+  // Map Supabase row -> unified telemetry shape (all 11 subsystems + ESP-NOW 2-node)
+  const mapSupabaseRow = useCallback((r) => ({
+    ts: r.rtc_ts,
+    vbat_mv: r.vbat_mv,
+    vbat_v: r.vbat_mv / 1000.0,
+    solar_mv: r.solar_mv || 0,
+    gyro_temp: r.gyro_temp_c,
+    rtc_temp: r.rtc_temp_c,
+    sht_ok: r.sht_temp_c != null ? 1 : 0,
+    sht_temp: r.sht_temp_c ?? 0,
+    sht_hum: r.sht_hum_rh ?? 0,
+    dew_point: r.dew_point_c ?? 0,
+    ds18_ok: r.ds18_ctrl_c != null ? 1 : 0,
+    ds18_ctrl: r.ds18_ctrl_c ?? 0,
+    ds18_mot: r.ds18_motor_c ?? 0,
+    ina_ok: r.ina_bus_v != null ? 1 : 0,
+    ina_v: r.ina_bus_v ?? 0,
+    ina_a: r.ina_current_a ?? 0,
+    ina_w: r.ina_power_w ?? 0,
+    ina_wh: r.ina_energy_wh ?? 0,
+    espnow_curr_ok: r.espnow_curr_a != null ? 1 : 0,
+    espnow_curr_a: r.espnow_curr_a ?? 0,
+    espnow_vel_ok: r.espnow_vel_kmh != null ? 1 : 0,
+    espnow_vel_kmh: r.espnow_vel_kmh ?? 0,
+    espnow_omega: r.espnow_omega_rads ?? 0,
+    espnow_theta: r.espnow_theta_deg ?? 0,
+    ax: r.ax, ay: r.ay, az: r.az,
+    gx: r.gx, gy: r.gy, gz: r.gz,
+    roll: r.roll, pitch: r.pitch, yaw: r.yaw, hdg_cw: ((r.yaw % 360) + 360) % 360,
+    peak_g: r.peak_g, vib: r.vib_rms,
+    lat: r.lat, lon: r.lon,
+    spd: r.speed_kmh, alt: r.alt_m, crs: r.course_deg,
+    sats: r.sats, sats_view: r.sats_view ?? r.sats, hdop: r.hdop ?? 99.9, fix: r.gps_fix,
+    sd_ok: 1, sd_kb: r.sd_kb, cloud: r.id, boot: r.session_id || 1,
+    rssi: r.rssi, net: r.net_mode
+  }), []);
 
   // Supabase Cloud Poller (when user selects 4G LTE SUPABASE mode)
   useEffect(() => {
@@ -204,23 +300,7 @@ export function useTelemetryStream() {
           const rows = await resp.json();
           if (rows && rows.length > 0 && !unmounted) {
             const r = rows[0];
-            pushSample({
-              ts: r.rtc_ts,
-              vbat_mv: r.vbat_mv,
-              vbat_v: r.vbat_mv / 1000.0,
-              solar_mv: r.solar_mv || 0,
-              gyro_temp: r.gyro_temp_c,
-              rtc_temp: r.rtc_temp_c,
-              ax: r.ax, ay: r.ay, az: r.az,
-              gx: r.gx, gy: r.gy, gz: r.gz,
-              roll: r.roll, pitch: r.pitch, yaw: r.yaw,
-              peak_g: r.peak_g, vib: r.vib_rms,
-              lat: r.lat, lon: r.lon,
-              spd: r.speed_kmh, alt: r.alt_m, crs: r.course_deg,
-              sats: r.sats, fix: r.gps_fix,
-              sd_ok: 1, sd_kb: r.sd_kb, cloud: r.id, boot: r.session_id || 1,
-              rssi: r.rssi, net: r.net_mode
-            });
+            pushSample(mapSupabaseRow(r));
             setSupabaseStatus(`ROW #${r.id} LIVE`);
           }
         }
@@ -235,7 +315,7 @@ export function useTelemetryStream() {
       unmounted = true;
       clearInterval(interval);
     };
-  }, [dataSource, pushSample]);
+  }, [dataSource, pushSample, mapSupabaseRow]);
 
 
   useEffect(() => {
@@ -312,22 +392,7 @@ export function useTelemetryStream() {
       if (resp.ok) {
         const rows = await resp.json();
         if (rows && rows.length > 0) {
-          const mapped = rows.map((r) => ({
-            ts: r.rtc_ts,
-            vbat_mv: r.vbat_mv,
-            vbat_v: r.vbat_mv / 1000.0,
-            solar_mv: r.solar_mv || 0,
-            gyro_temp: r.gyro_temp_c,
-            rtc_temp: r.rtc_temp_c,
-            ax: r.ax, ay: r.ay, az: r.az,
-            gx: r.gx, gy: r.gy, gz: r.gz,
-            roll: r.roll, pitch: r.pitch, yaw: r.yaw,
-            peak_g: r.peak_g, vib: r.vib_rms,
-            lat: r.lat, lon: r.lon,
-            spd: r.speed_kmh, alt: r.alt_m, crs: r.course_deg,
-            sats: r.sats, fix: r.gps_fix,
-            sd_ok: 1, sd_kb: r.sd_kb, cloud: r.id, boot: r.session_id || 1
-          }));
+          const mapped = rows.map(mapSupabaseRow);
           setHistoricalRows(mapped);
           setGpsPoints(mapped.map((m) => [m.lat, m.lon]));
           setReplayIndex(0);
@@ -398,8 +463,30 @@ export function useTelemetryStream() {
     return () => clearInterval(id);
   }, [isPlaying, historicalRows]);
 
+  const fixZeroPlane = useCallback(async () => {
+    setTare({
+      roll: latestRef.current.roll || 0,
+      pitch: latestRef.current.pitch || 0,
+      yaw: latestRef.current.yaw || 0
+    });
+    if (window.location.protocol === 'http:') {
+      try {
+        await fetch(`http://${espHost}/cal/imu/level`, { method: 'POST' });
+      } catch (_) {}
+    }
+  }, [espHost]);
+
+  const updateEspHost = useCallback((nextHost) => {
+    setEspHost(nextHost);
+    localStorage.setItem('kart-esp-host', nextHost);
+  }, []);
+
   return {
     telemetry,
+    bist,
+    espHost,
+    setEspHost: updateEspHost,
+    fixZeroPlane,
     netRoll: (telemetry.roll || 0) - tare.roll,
     netPitch: (telemetry.pitch || 0) - tare.pitch,
     netYaw: (telemetry.yaw || 0) - tare.yaw,

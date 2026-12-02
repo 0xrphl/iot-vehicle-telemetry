@@ -41,6 +41,10 @@ export default function App() {
 
   const {
     telemetry,
+    bist,
+    espHost,
+    setEspHost,
+    fixZeroPlane,
     netRoll,
     netPitch,
     netYaw,
@@ -159,8 +163,11 @@ export default function App() {
           >
             {simMode ? (lang === 'es' ? 'DETENER SIM' : 'STOP SIM') : 'DEMO'}
           </button>
+          <button className="btn" style={{ background: '#0284c7', color: '#fff' }} onClick={fixZeroPlane}>
+            {lang === 'es' ? '⊕ FIJAR PLANO 0°–360°' : '⊕ FIX ZERO PLANE (0°–360°)'}
+          </button>
           <button className="btn btn-tare" onClick={tareNow}>
-            {lang === 'es' ? 'TARAR CERO' : 'TARE ZERO'}
+            {lang === 'es' ? 'TARAR 0°' : 'TARE 0°'}
           </button>
         </div>
       </header>
@@ -181,7 +188,7 @@ export default function App() {
             pitch={netPitch}
             yaw={netYaw}
           />
-          <TelemetrySidebar telemetry={telemetry} history={history} hz={hz} />
+          <TelemetrySidebar telemetry={telemetry} history={history} hz={hz} bist={bist} />
         </div>
       )}
 

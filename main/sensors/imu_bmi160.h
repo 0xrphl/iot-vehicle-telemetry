@@ -71,6 +71,7 @@ public:
 
     bool update(KartTelemetry &t) {
         if (!_ready) {
+            t.imuReady = false;
             unsigned long now = millis();
             if (now - _lastRetryMs < 2000) return false;
             _lastRetryMs = now;
@@ -81,8 +82,11 @@ public:
         uint8_t raw[12] = {0};
         if (!readRegs(BMI160_REG_GYR_X_LSB, raw, 12)) {
             _ready = false;
+            t.imuReady = false;
             return false;
         }
+        t.imuReady = true;
+        t.imuAddr  = _addr;
 
         int16_t rawGx = (int16_t)((raw[1] << 8) | raw[0]);
         int16_t rawGy = (int16_t)((raw[3] << 8) | raw[2]);
@@ -107,7 +111,7 @@ public:
         t.gy = ((float)rawGy / GYRO_LSB_PER_DPS) - _gyrBiasY;
         t.gz = ((float)rawGz / GYRO_LSB_PER_DPS) - (_gyrBiasZ + _gyrTempSlopeZ * dTemp);
 
-        // Sensor Fusion (Complementary Filter)
+        // Sensor Fusion (Complementary Filter) + Fixed Zero-Plane Clockwise 0..360 deg Heading
         unsigned long nowMicros = micros();
         float dt = (float)(nowMicros - _lastMicros) / 1000000.0f;
         _lastMicros = nowMicros;
@@ -118,14 +122,21 @@ public:
 
         _roll  = 0.96f * (_roll + t.gx * dt) + 0.04f * accRoll;
         _pitch = 0.96f * (_pitch + t.gy * dt) + 0.04f * accPitch;
-        // Deadband on calibrated Gz to prevent stationary yaw drift
-        if (fabs(t.gz) > 0.35f) {
-            _yaw += t.gz * dt;
+
+        // Project calibrated angular rate onto the fixed Zero-Plane gravity normal (g0)
+        // Clockwise rotation viewed from above the zero plane is positive (0.0 .. 360.0 deg)
+        float omegaPlaneCw = -(t.gx * _g0x + t.gy * _g0y + t.gz * _g0z);
+        if (fabs(omegaPlaneCw) > 0.35f) {
+            _headingCw += omegaPlaneCw * dt;
+            while (_headingCw >= 360.0f) _headingCw -= 360.0f;
+            while (_headingCw < 0.0f)    _headingCw += 360.0f;
         }
 
-        t.roll  = _roll - _tareRoll;
-        t.pitch = _pitch - _tarePitch;
-        t.yaw   = _yaw - _tareYaw;
+        t.imuZeroPlaneCalibrated = _zeroPlaneCalibrated;
+        t.roll         = _roll - _tareRoll;
+        t.pitch        = _pitch - _tarePitch;
+        t.headingCwDeg = _headingCw;
+        t.yaw          = _headingCw; // 0.0 .. 360.0 deg CW over fixed zero plane
 
         // Total G-Force & Chassis Vibration RMS
         float totalG = sqrt(t.ax * t.ax + t.ay * t.ay + t.az * t.az);
@@ -151,18 +162,24 @@ public:
     void loadCalibrationFromNvs() {
         Preferences p;
         if (p.begin("bmi160_cal", true)) {
-            _gyrBiasX      = p.getFloat("gbx", 0.0f);
-            _gyrBiasY      = p.getFloat("gby", 0.0f);
-            _gyrBiasZ      = p.getFloat("gbz", 0.0f);
-            _accBiasX      = p.getFloat("abx", 0.0f);
-            _accBiasY      = p.getFloat("aby", 0.0f);
-            _accBiasZ      = p.getFloat("abz", 0.0f);
-            _accScaleX     = p.getFloat("asx", 1.0f);
-            _accScaleY     = p.getFloat("asy", 1.0f);
-            _accScaleZ     = p.getFloat("asz", 1.0f);
-            _calRefTempC   = p.getFloat("tref", 35.0f);
-            _gyrTempSlopeZ = p.getFloat("gtsz", 0.0f);
-            _tempOffsetC   = p.getFloat("toff", 0.0f);
+            _gyrBiasX            = p.getFloat("gbx",  0.0f);
+            _gyrBiasY            = p.getFloat("gby",  0.0f);
+            _gyrBiasZ            = p.getFloat("gbz",  0.0f);
+            _accBiasX            = p.getFloat("abx",  0.0f);
+            _accBiasY            = p.getFloat("aby",  0.0f);
+            _accBiasZ            = p.getFloat("abz",  0.0f);
+            _accScaleX           = p.getFloat("asx",  1.0f);
+            _accScaleY           = p.getFloat("asy",  1.0f);
+            _accScaleZ           = p.getFloat("asz",  1.0f);
+            _calRefTempC         = p.getFloat("tref", 35.0f);
+            _gyrTempSlopeZ       = p.getFloat("gtsz", 0.0f);
+            _tempOffsetC         = p.getFloat("toff", 0.0f);
+            _tareRoll            = p.getFloat("tr",   0.0f);
+            _tarePitch           = p.getFloat("tp",   0.0f);
+            _g0x                 = p.getFloat("g0x",  0.0f);
+            _g0y                 = p.getFloat("g0y",  0.0f);
+            _g0z                 = p.getFloat("g0z",  1.0f);
+            _zeroPlaneCalibrated = p.getBool("zcal",  false);
             p.end();
         }
     }
@@ -170,31 +187,44 @@ public:
     void setCalibrationParams(float gbx, float gby, float gbz,
                               float abx, float aby, float abz,
                               float asx, float asy, float asz,
-                              float calTempC, float gtsz = 0.0f, float toff = 0.0f) {
+                              float calTempC, float gtsz = 0.0f, float toff = 0.0f,
+                              float g0x = 0.0f, float g0y = 0.0f, float g0z = 1.0f,
+                              bool zeroPlaneCal = true) {
         _gyrBiasX = gbx; _gyrBiasY = gby; _gyrBiasZ = gbz;
         _accBiasX = abx; _accBiasY = aby; _accBiasZ = abz;
         _accScaleX = asx; _accScaleY = asy; _accScaleZ = asz;
         _calRefTempC = calTempC; _gyrTempSlopeZ = gtsz; _tempOffsetC = toff;
-
-        Preferences p;
-        if (p.begin("bmi160_cal", false)) {
-            p.putFloat("gbx", gbx); p.putFloat("gby", gby); p.putFloat("gbz", gbz);
-            p.putFloat("abx", abx); p.putFloat("aby", aby); p.putFloat("abz", abz);
-            p.putFloat("asx", asx); p.putFloat("asy", asy); p.putFloat("asz", asz);
-            p.putFloat("tref", calTempC); p.putFloat("gtsz", gtsz); p.putFloat("toff", toff);
-            p.end();
-        }
+        float gNorm = sqrtf(g0x * g0x + g0y * g0y + g0z * g0z);
+        if (gNorm > 0.1f) { _g0x = g0x / gNorm; _g0y = g0y / gNorm; _g0z = g0z / gNorm; }
+        else { _g0x = 0.0f; _g0y = 0.0f; _g0z = 1.0f; }
+        _zeroPlaneCalibrated = zeroPlaneCal;
+        saveCalibrationToNvs();
     }
 
     void tareAttitude() {
         _tareRoll  = _roll;
         _tarePitch = _pitch;
-        _tareYaw   = _yaw;
+        _headingCw = 0.0f;
+        saveCalibrationToNvs();
     }
 
     void resetCalibration() {
-        setCalibrationParams(0,0,0, 0,0,0, 1,1,1, 35.0f, 0.0f, 0.0f);
-        _tareRoll = _tarePitch = _tareYaw = 0.0f;
+        _tareRoll = _tarePitch = _headingCw = 0.0f;
+        setCalibrationParams(0,0,0, 0,0,0, 1,1,1, 35.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, false);
+    }
+
+    void saveCalibrationToNvs() {
+        Preferences p;
+        if (p.begin("bmi160_cal", false)) {
+            p.putFloat("gbx", _gyrBiasX); p.putFloat("gby", _gyrBiasY); p.putFloat("gbz", _gyrBiasZ);
+            p.putFloat("abx", _accBiasX); p.putFloat("aby", _accBiasY); p.putFloat("abz", _accBiasZ);
+            p.putFloat("asx", _accScaleX); p.putFloat("asy", _accScaleY); p.putFloat("asz", _accScaleZ);
+            p.putFloat("tref", _calRefTempC); p.putFloat("gtsz", _gyrTempSlopeZ); p.putFloat("toff", _tempOffsetC);
+            p.putFloat("tr", _tareRoll); p.putFloat("tp", _tarePitch);
+            p.putFloat("g0x", _g0x); p.putFloat("g0y", _g0y); p.putFloat("g0z", _g0z);
+            p.putBool("zcal", _zeroPlaneCalibrated);
+            p.end();
+        }
     }
 
     bool readRawSample(float &axG, float &ayG, float &azG, float &gxDps, float &gyDps, float &gzDps) {
@@ -211,24 +241,28 @@ public:
     }
 
     String buildCalibrationJson() const {
-        char buf[340];
+        char buf[420];
         snprintf(buf, sizeof(buf),
-                 "{\"ready\":%s,\"addr\":\"0x%02X\",\"gyr_bias\":[%.3f,%.3f,%.3f],"
-                 "\"acc_bias\":[%.4f,%.4f,%.4f],\"acc_scale\":[%.4f,%.4f,%.4f],"
-                 "\"ref_temp_c\":%.1f,\"gyr_temp_slope_z\":%.4f,\"tare\":[%.2f,%.2f,%.2f]}",
-                 _ready ? "true" : "false", _addr, _gyrBiasX, _gyrBiasY, _gyrBiasZ,
-                 _accBiasX, _accBiasY, _accBiasZ, _accScaleX, _accScaleY, _accScaleZ,
-                 _calRefTempC, _gyrTempSlopeZ, _tareRoll, _tarePitch, _tareYaw);
+                 "{\"ready\":%s,\"zero_plane_cal\":%s,\"addr\":\"0x%02X\",\"gyr_bias\":[%.3f,%.3f,%.3f],"
+                 "\"acc_bias\":[%.4f,%.4f,%.4f],\"zero_plane_normal\":[%.4f,%.4f,%.4f],"
+                 "\"ref_temp_c\":%.1f,\"tare_rp\":[%.2f,%.2f],\"heading_cw_deg\":%.2f}",
+                 _ready ? "true" : "false", _zeroPlaneCalibrated ? "true" : "false", _addr,
+                 _gyrBiasX, _gyrBiasY, _gyrBiasZ,
+                 _accBiasX, _accBiasY, _accBiasZ,
+                 _g0x, _g0y, _g0z,
+                 _calRefTempC, _tareRoll, _tarePitch, _headingCw);
         return String(buf);
     }
 
 private:
     uint8_t _addr = 0;
     bool _ready = false;
+    bool _zeroPlaneCalibrated = false;
     bool _wireInitialized = false;
     unsigned long _lastRetryMs = 0;
-    float _roll = 0.0f, _pitch = 0.0f, _yaw = 0.0f;
-    float _tareRoll = 0.0f, _tarePitch = 0.0f, _tareYaw = 0.0f;
+    float _roll = 0.0f, _pitch = 0.0f, _headingCw = 0.0f;
+    float _tareRoll = 0.0f, _tarePitch = 0.0f;
+    float _g0x = 0.0f, _g0y = 0.0f, _g0z = 1.0f;
     float _gyrBiasX = 0.0f, _gyrBiasY = 0.0f, _gyrBiasZ = 0.0f;
     float _accBiasX = 0.0f, _accBiasY = 0.0f, _accBiasZ = 0.0f;
     float _accScaleX = 1.0f, _accScaleY = 1.0f, _accScaleZ = 1.0f;

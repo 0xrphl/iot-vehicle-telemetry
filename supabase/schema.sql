@@ -68,32 +68,40 @@ CREATE TABLE IF NOT EXISTS public.kart_telemetry (
     net_mode        SMALLINT NOT NULL DEFAULT 1,        -- 1=Wi-Fi, 2=4G LTE SIM, 3=SD Replay
 
     -- Sensirion SHT31-DIS Ambient (IO40 SDA / IO39 SCL), DS18B20 1-Wire Probe(s) & Multi-GNSS Quality
-    sht_temp_c      REAL DEFAULT NULL,                  -- Calibrated SHT31 ambient temp (°C)
-    sht_hum_rh      REAL DEFAULT NULL,                  -- Calibrated SHT31 relative humidity (%RH)
-    dew_point_c     REAL DEFAULT NULL,                  -- Magnus-Tetens Dew Point (°C)
-    hdop            REAL DEFAULT NULL,                  -- GNSS Horizontal Dilution of Precision
-    sats_view       SMALLINT DEFAULT NULL,              -- Multi-GNSS Satellites in View
-    ds18_ctrl_c     REAL DEFAULT NULL,                  -- Calibrated DS18B20 Probe 0: Controller TS T-Alpha (°C)
-    ds18_motor_c    REAL DEFAULT NULL,                  -- Calibrated DS18B20 Probe 1: Motor Stator Ts (°C)
-    ina_bus_v       REAL DEFAULT NULL,                  -- TI INA226/INA228 48V DC Traction Pack Voltage (V)
-    ina_current_a   REAL DEFAULT NULL,                  -- TI INA226/INA228 48V DC Traction Current (A)
-    ina_power_w     REAL DEFAULT NULL,                  -- TI INA226/INA228 48V DC Traction Power (W)
-    ina_energy_wh   REAL DEFAULT NULL                   -- Cumulative Traction Energy (Wh)
+    sht_temp_c        REAL DEFAULT NULL,                -- Calibrated SHT31 ambient temp (°C)
+    sht_hum_rh        REAL DEFAULT NULL,                -- Calibrated SHT31 relative humidity (%RH)
+    dew_point_c       REAL DEFAULT NULL,                -- Magnus-Tetens Dew Point (°C)
+    hdop              REAL DEFAULT NULL,                -- GNSS Horizontal Dilution of Precision
+    sats_view         SMALLINT DEFAULT NULL,            -- Multi-GNSS Satellites in View
+    ds18_ctrl_c       REAL DEFAULT NULL,                -- Calibrated DS18B20 Probe 0: Controller TS T-Alpha (°C)
+    ds18_motor_c      REAL DEFAULT NULL,                -- Calibrated DS18B20 Probe 1: Motor Stator Ts (°C)
+    ina_bus_v         REAL DEFAULT NULL,                -- TI INA226/INA228 48V DC Traction Pack Voltage (V)
+    ina_current_a     REAL DEFAULT NULL,                -- TI INA226/INA228 48V DC Traction Current (A)
+    ina_power_w       REAL DEFAULT NULL,                -- TI INA226/INA228 48V DC Traction Power (W)
+    ina_energy_wh     REAL DEFAULT NULL,                -- Cumulative Traction Energy (Wh)
+    espnow_curr_a     REAL DEFAULT NULL,                -- ESP-NOW Node 1: Remote Current Sensor (A)
+    espnow_vel_kmh    REAL DEFAULT NULL,                -- ESP-NOW Node 2: Wheel Linear Velocity (km/h)
+    espnow_omega_rads REAL DEFAULT NULL,                -- ESP-NOW Node 2: Wheel Angular Velocity theta_dot (rad/s)
+    espnow_theta_deg  REAL DEFAULT NULL                 -- ESP-NOW Node 2: Angular Position theta (deg)
 );
 
 -- Additive Migration if `kart_telemetry` already exists with historical rows:
 ALTER TABLE public.kart_telemetry
-    ADD COLUMN IF NOT EXISTS sht_temp_c    REAL DEFAULT NULL,
-    ADD COLUMN IF NOT EXISTS sht_hum_rh    REAL DEFAULT NULL,
-    ADD COLUMN IF NOT EXISTS dew_point_c   REAL DEFAULT NULL,
-    ADD COLUMN IF NOT EXISTS hdop          REAL DEFAULT NULL,
-    ADD COLUMN IF NOT EXISTS sats_view     SMALLINT DEFAULT NULL,
-    ADD COLUMN IF NOT EXISTS ds18_ctrl_c   REAL DEFAULT NULL,
-    ADD COLUMN IF NOT EXISTS ds18_motor_c  REAL DEFAULT NULL,
-    ADD COLUMN IF NOT EXISTS ina_bus_v     REAL DEFAULT NULL,
-    ADD COLUMN IF NOT EXISTS ina_current_a REAL DEFAULT NULL,
-    ADD COLUMN IF NOT EXISTS ina_power_w   REAL DEFAULT NULL,
-    ADD COLUMN IF NOT EXISTS ina_energy_wh REAL DEFAULT NULL;
+    ADD COLUMN IF NOT EXISTS sht_temp_c        REAL DEFAULT NULL,
+    ADD COLUMN IF NOT EXISTS sht_hum_rh        REAL DEFAULT NULL,
+    ADD COLUMN IF NOT EXISTS dew_point_c       REAL DEFAULT NULL,
+    ADD COLUMN IF NOT EXISTS hdop              REAL DEFAULT NULL,
+    ADD COLUMN IF NOT EXISTS sats_view         SMALLINT DEFAULT NULL,
+    ADD COLUMN IF NOT EXISTS ds18_ctrl_c       REAL DEFAULT NULL,
+    ADD COLUMN IF NOT EXISTS ds18_motor_c      REAL DEFAULT NULL,
+    ADD COLUMN IF NOT EXISTS ina_bus_v         REAL DEFAULT NULL,
+    ADD COLUMN IF NOT EXISTS ina_current_a     REAL DEFAULT NULL,
+    ADD COLUMN IF NOT EXISTS ina_power_w       REAL DEFAULT NULL,
+    ADD COLUMN IF NOT EXISTS ina_energy_wh     REAL DEFAULT NULL,
+    ADD COLUMN IF NOT EXISTS espnow_curr_a     REAL DEFAULT NULL,
+    ADD COLUMN IF NOT EXISTS espnow_vel_kmh    REAL DEFAULT NULL,
+    ADD COLUMN IF NOT EXISTS espnow_omega_rads REAL DEFAULT NULL,
+    ADD COLUMN IF NOT EXISTS espnow_theta_deg  REAL DEFAULT NULL;
 
 -- 3. Compact BRIN & B-Tree Indexes (BRIN uses <1% of B-Tree space for time-series!)
 CREATE INDEX IF NOT EXISTS idx_kart_telemetry_rtc_brin ON public.kart_telemetry USING BRIN (rtc_ts);
@@ -191,7 +199,11 @@ SELECT
     ina_bus_v,
     ina_current_a,
     ina_power_w,
-    ina_energy_wh
+    ina_energy_wh,
+    espnow_curr_a,
+    espnow_vel_kmh,
+    espnow_omega_rads,
+    espnow_theta_deg
 FROM public.kart_telemetry
 ORDER BY id DESC
 LIMIT 100;
