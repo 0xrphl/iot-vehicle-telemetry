@@ -1,0 +1,403 @@
+{
+  "name": "Kart_Telemetry_SemanticModel",
+  "compatibilityLevel": 1567,
+  "model": {
+    "culture": "en-US",
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "tables": [
+      {
+        "name": "KartTelemetry",
+        "columns": [
+          {
+            "name": "rtc_ts",
+            "dataType": "dateTime",
+            "sourceColumn": "rtc_ts",
+            "formatString": "yyyy-MM-dd HH:mm:ss"
+          },
+          {
+            "name": "uptime_ms",
+            "dataType": "int64",
+            "sourceColumn": "uptime_ms",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "vbat_mv",
+            "dataType": "int64",
+            "sourceColumn": "vbat_mv",
+            "summarizeBy": "average"
+          },
+          {
+            "name": "vbat_v",
+            "dataType": "double",
+            "sourceColumn": "vbat_v",
+            "summarizeBy": "average"
+          },
+          {
+            "name": "solar_mv",
+            "dataType": "int64",
+            "sourceColumn": "solar_mv",
+            "summarizeBy": "average"
+          },
+          {
+            "name": "gyro_temp_c",
+            "dataType": "double",
+            "sourceColumn": "gyro_temp_c",
+            "summarizeBy": "average"
+          },
+          {
+            "name": "rtc_temp_c",
+            "dataType": "double",
+            "sourceColumn": "rtc_temp_c",
+            "summarizeBy": "average"
+          },
+          {
+            "name": "ax",
+            "dataType": "double",
+            "sourceColumn": "ax",
+            "summarizeBy": "average"
+          },
+          {
+            "name": "ay",
+            "dataType": "double",
+            "sourceColumn": "ay",
+            "summarizeBy": "average"
+          },
+          {
+            "name": "az",
+            "dataType": "double",
+            "sourceColumn": "az",
+            "summarizeBy": "average"
+          },
+          {
+            "name": "gx",
+            "dataType": "double",
+            "sourceColumn": "gx",
+            "summarizeBy": "average"
+          },
+          {
+            "name": "gy",
+            "dataType": "double",
+            "sourceColumn": "gy",
+            "summarizeBy": "average"
+          },
+          {
+            "name": "gz",
+            "dataType": "double",
+            "sourceColumn": "gz",
+            "summarizeBy": "average"
+          },
+          {
+            "name": "roll",
+            "dataType": "double",
+            "sourceColumn": "roll",
+            "summarizeBy": "average"
+          },
+          {
+            "name": "pitch",
+            "dataType": "double",
+            "sourceColumn": "pitch",
+            "summarizeBy": "average"
+          },
+          {
+            "name": "yaw",
+            "dataType": "double",
+            "sourceColumn": "yaw",
+            "summarizeBy": "average"
+          },
+          {
+            "name": "peak_g",
+            "dataType": "double",
+            "sourceColumn": "peak_g",
+            "summarizeBy": "average"
+          },
+          {
+            "name": "vib_rms",
+            "dataType": "double",
+            "sourceColumn": "vib_rms",
+            "summarizeBy": "average"
+          },
+          {
+            "name": "lat",
+            "dataType": "double",
+            "sourceColumn": "lat",
+            "summarizeBy": "average",
+            "dataCategory": "Latitude"
+          },
+          {
+            "name": "lon",
+            "dataType": "double",
+            "sourceColumn": "lon",
+            "summarizeBy": "average",
+            "dataCategory": "Longitude"
+          },
+          {
+            "name": "speed_kmh",
+            "dataType": "double",
+            "sourceColumn": "speed_kmh",
+            "summarizeBy": "average"
+          },
+          {
+            "name": "alt_m",
+            "dataType": "double",
+            "sourceColumn": "alt_m",
+            "summarizeBy": "average"
+          },
+          {
+            "name": "course_deg",
+            "dataType": "double",
+            "sourceColumn": "course_deg",
+            "summarizeBy": "average"
+          },
+          {
+            "name": "sats",
+            "dataType": "int64",
+            "sourceColumn": "sats",
+            "summarizeBy": "average"
+          },
+          {
+            "name": "gps_fix",
+            "dataType": "int64",
+            "sourceColumn": "gps_fix",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "sht_temp_c",
+            "dataType": "double",
+            "sourceColumn": "sht_temp_c",
+            "summarizeBy": "average"
+          },
+          {
+            "name": "sht_hum_rh",
+            "dataType": "double",
+            "sourceColumn": "sht_hum_rh",
+            "summarizeBy": "average"
+          },
+          {
+            "name": "dew_point_c",
+            "dataType": "double",
+            "sourceColumn": "dew_point_c",
+            "summarizeBy": "average"
+          },
+          {
+            "name": "hdop",
+            "dataType": "double",
+            "sourceColumn": "hdop",
+            "summarizeBy": "average"
+          },
+          {
+            "name": "sats_view",
+            "dataType": "int64",
+            "sourceColumn": "sats_view",
+            "summarizeBy": "average"
+          },
+          {
+            "name": "ds18_ctrl_c",
+            "dataType": "double",
+            "sourceColumn": "ds18_ctrl_c",
+            "summarizeBy": "average"
+          },
+          {
+            "name": "ds18_motor_c",
+            "dataType": "double",
+            "sourceColumn": "ds18_motor_c",
+            "summarizeBy": "average"
+          },
+          {
+            "name": "ina_bus_v",
+            "dataType": "double",
+            "sourceColumn": "ina_bus_v",
+            "summarizeBy": "average"
+          },
+          {
+            "name": "ina_current_a",
+            "dataType": "double",
+            "sourceColumn": "ina_current_a",
+            "summarizeBy": "average"
+          },
+          {
+            "name": "ina_power_w",
+            "dataType": "double",
+            "sourceColumn": "ina_power_w",
+            "summarizeBy": "average"
+          },
+          {
+            "name": "ina_energy_wh",
+            "dataType": "double",
+            "sourceColumn": "ina_energy_wh",
+            "summarizeBy": "average"
+          },
+          {
+            "name": "espnow_curr_a",
+            "dataType": "double",
+            "sourceColumn": "espnow_curr_a",
+            "summarizeBy": "average"
+          },
+          {
+            "name": "espnow_vel_kmh",
+            "dataType": "double",
+            "sourceColumn": "espnow_vel_kmh",
+            "summarizeBy": "average"
+          },
+          {
+            "name": "espnow_omega_rads",
+            "dataType": "double",
+            "sourceColumn": "espnow_omega_rads",
+            "summarizeBy": "average"
+          },
+          {
+            "name": "espnow_theta_deg",
+            "dataType": "double",
+            "sourceColumn": "espnow_theta_deg",
+            "summarizeBy": "average"
+          },
+          {
+            "name": "row_id",
+            "dataType": "int64",
+            "sourceColumn": "row_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "elapsed_sec",
+            "dataType": "double",
+            "sourceColumn": "elapsed_sec",
+            "summarizeBy": "average"
+          },
+          {
+            "name": "abs_current_a",
+            "dataType": "double",
+            "sourceColumn": "abs_current_a",
+            "summarizeBy": "average"
+          },
+          {
+            "name": "traction_power_w",
+            "dataType": "double",
+            "sourceColumn": "traction_power_w",
+            "summarizeBy": "average"
+          },
+          {
+            "name": "cumulative_energy_wh",
+            "dataType": "double",
+            "sourceColumn": "cumulative_energy_wh",
+            "summarizeBy": "average"
+          },
+          {
+            "name": "gps_valid",
+            "dataType": "int64",
+            "sourceColumn": "gps_valid",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "sht_temp_cal_c",
+            "dataType": "double",
+            "sourceColumn": "sht_temp_cal_c",
+            "summarizeBy": "average"
+          }
+        ],
+        "measures": [
+          {
+            "name": "Avg 48V Bus Voltage (V)",
+            "expression": "AVERAGE(KartTelemetry[ina_bus_v])",
+            "formatString": "0.00\" V\""
+          },
+          {
+            "name": "Min 48V Bus Voltage (V)",
+            "expression": "MIN(KartTelemetry[ina_bus_v])",
+            "formatString": "0.00\" V\""
+          },
+          {
+            "name": "Max 48V Bus Voltage (V)",
+            "expression": "MAX(KartTelemetry[ina_bus_v])",
+            "formatString": "0.00\" V\""
+          },
+          {
+            "name": "Peak ESP-NOW Current (A)",
+            "expression": "MAX(KartTelemetry[abs_current_a])",
+            "formatString": "0.00\" A\""
+          },
+          {
+            "name": "Avg ESP-NOW Current (A)",
+            "expression": "AVERAGE(KartTelemetry[abs_current_a])",
+            "formatString": "0.00\" A\""
+          },
+          {
+            "name": "Peak Traction Power (W)",
+            "expression": "MAX(KartTelemetry[traction_power_w])",
+            "formatString": "#,0.0\" W\""
+          },
+          {
+            "name": "Avg Traction Power (W)",
+            "expression": "AVERAGE(KartTelemetry[traction_power_w])",
+            "formatString": "#,0.0\" W\""
+          },
+          {
+            "name": "Total Energy Used (Wh)",
+            "expression": "MAX(KartTelemetry[cumulative_energy_wh])",
+            "formatString": "0.00\" Wh\""
+          },
+          {
+            "name": "Max Wheel Speed (km/h)",
+            "expression": "MAX(KartTelemetry[espnow_vel_kmh])",
+            "formatString": "0.00\" km/h\""
+          },
+          {
+            "name": "Max GNSS Speed (km/h)",
+            "expression": "MAX(KartTelemetry[speed_kmh])",
+            "formatString": "0.0\" km/h\""
+          },
+          {
+            "name": "Max Angular Vel ThetaDot (rad/s)",
+            "expression": "MAX(KartTelemetry[espnow_omega_rads])",
+            "formatString": "0.00\" rad/s\""
+          },
+          {
+            "name": "Peak Controller Temp (C)",
+            "expression": "MAX(KartTelemetry[ds18_ctrl_c])",
+            "formatString": "0.0\" °C\""
+          },
+          {
+            "name": "Avg Ambient Temp Cal (C)",
+            "expression": "AVERAGE(KartTelemetry[sht_temp_cal_c])",
+            "formatString": "0.00\" °C\""
+          },
+          {
+            "name": "Avg Humidity (%RH)",
+            "expression": "AVERAGE(KartTelemetry[sht_hum_rh])",
+            "formatString": "0.0\" %\""
+          },
+          {
+            "name": "Peak G-Force (G)",
+            "expression": "MAX(KartTelemetry[peak_g])",
+            "formatString": "0.00\" G\""
+          },
+          {
+            "name": "Valid GPS Fix (%)",
+            "expression": "DIVIDE(SUM(KartTelemetry[gps_valid]), COUNTROWS(KartTelemetry), 0)",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Session Duration (min)",
+            "expression": "DIVIDE(MAX(KartTelemetry[elapsed_sec]), 60, 0)",
+            "formatString": "0.0\" min\""
+          }
+        ],
+        "partitions": [
+          {
+            "name": "KartTelemetry_CSV",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(\"C:\\\\Users\\\\Rphl0\\\\Downloads\\\\Data-Analyst-Portfolio\\\\Data-Analyst-Portfolio\\\\repos_out_embedded_in\\\\IOT_TELEMETRY_ARCHITECTURE\\\\power_bi_dashboard\\\\data\\\\kart_session_0569_clean.csv\"),[Delimiter=\",\", Columns=47, Encoding=65001, QuoteStyle=QuoteStyle.None]),",
+                "    #\"Promoted Headers\" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    #\"Changed Type\" = Table.TransformColumnTypes(#\"Promoted Headers\",{{\"rtc_ts\", type datetimezone}, {\"uptime_ms\", Int64.Type}, {\"vbat_mv\", Int64.Type}, {\"vbat_v\", type number}, {\"solar_mv\", Int64.Type}, {\"gyro_temp_c\", type number}, {\"rtc_temp_c\", type number}, {\"ax\", type number}, {\"ay\", type number}, {\"az\", type number}, {\"gx\", type number}, {\"gy\", type number}, {\"gz\", type number}, {\"roll\", type number}, {\"pitch\", type number}, {\"yaw\", type number}, {\"peak_g\", type number}, {\"vib_rms\", type number}, {\"lat\", type number}, {\"lon\", type number}, {\"speed_kmh\", type number}, {\"alt_m\", type number}, {\"course_deg\", type number}, {\"sats\", Int64.Type}, {\"gps_fix\", Int64.Type}, {\"sht_temp_c\", type number}, {\"sht_hum_rh\", type number}, {\"dew_point_c\", type number}, {\"hdop\", type number}, {\"sats_view\", Int64.Type}, {\"ds18_ctrl_c\", type number}, {\"ds18_motor_c\", type number}, {\"ina_bus_v\", type number}, {\"ina_current_a\", type number}, {\"ina_power_w\", type number}, {\"ina_energy_wh\", type number}, {\"espnow_curr_a\", type number}, {\"espnow_vel_kmh\", type number}, {\"espnow_omega_rads\", type number}, {\"espnow_theta_deg\", type number}, {\"row_id\", Int64.Type}, {\"elapsed_sec\", type number}, {\"abs_current_a\", type number}, {\"traction_power_w\", type number}, {\"cumulative_energy_wh\", type number}, {\"gps_valid\", Int64.Type}, {\"sht_temp_cal_c\", type number}})",
+                "in",
+                "    #\"Changed Type\""
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

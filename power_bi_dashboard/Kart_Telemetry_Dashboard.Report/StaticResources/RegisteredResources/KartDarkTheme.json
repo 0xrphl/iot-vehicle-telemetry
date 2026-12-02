@@ -1,0 +1,16 @@
+{
+  "name": "KartDarkTheme",
+  "dataColors": [
+    "#38bdf8",
+    "#f59e0b",
+    "#10b981",
+    "#ec4899",
+    "#a855f7",
+    "#ef4444",
+    "#06b6d4",
+    "#eab308"
+  ],
+  "background": "#0b1120",
+  "foreground": "#f8fafc",
+  "tableAccent": "#38bdf8"
+}

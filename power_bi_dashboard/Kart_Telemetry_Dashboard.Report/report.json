@@ -1,0 +1,241 @@
+{
+  "config": "{\"version\": \"5.55\", \"themeCollection\": {\"baseTheme\": {\"name\": \"CY24SU06\", \"version\": \"5.55\", \"type\": 2}, \"customTheme\": {\"name\": \"KartDarkTheme.json\", \"version\": \"5.55\", \"type\": 1}}, \"activeSectionIndex\": 0}",
+  "layoutOptimization": 0,
+  "resourcePackages": [
+    {
+      "resourcePackage": {
+        "disabled": false,
+        "items": [
+          {
+            "name": "KartDarkTheme.json",
+            "path": "KartDarkTheme.json",
+            "type": 201
+          }
+        ],
+        "name": "RegisteredResources",
+        "type": 1
+      }
+    }
+  ],
+  "sections": [
+    {
+      "displayName": "Powertrain & Executive KPIs",
+      "displayOption": 1,
+      "height": 720,
+      "width": 1280,
+      "name": "PowertrainPage",
+      "ordinal": 0,
+      "visualContainers": [
+        {
+          "x": 20,
+          "y": 20,
+          "z": 1000,
+          "width": 235,
+          "height": 110,
+          "config": "{\"name\": \"kpi_vbus\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 20, \"y\": 20, \"z\": 1000, \"width\": 235, \"height\": 110, \"tabOrder\": 1000}}], \"singleVisual\": {\"visualType\": \"card\", \"projections\": {\"Values\": [{\"queryRef\": \"KartTelemetry.Avg 48V Bus Voltage (V)\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"k\", \"Entity\": \"KartTelemetry\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"k\"}}, \"Property\": \"Avg 48V Bus Voltage (V)\"}, \"Name\": \"KartTelemetry.Avg 48V Bus Voltage (V)\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Avg 48V Bus Voltage'\"}}}}}], \"background\": [{\"properties\": {\"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#1e293b'\"}}}}}}}], \"border\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#38bdf8'\"}}}}}, \"radius\": {\"expr\": {\"Literal\": {\"Value\": \"8D\"}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 270,
+          "y": 20,
+          "z": 2000,
+          "width": 235,
+          "height": 110,
+          "config": "{\"name\": \"kpi_curr\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 270, \"y\": 20, \"z\": 2000, \"width\": 235, \"height\": 110, \"tabOrder\": 2000}}], \"singleVisual\": {\"visualType\": \"card\", \"projections\": {\"Values\": [{\"queryRef\": \"KartTelemetry.Peak ESP-NOW Current (A)\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"k\", \"Entity\": \"KartTelemetry\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"k\"}}, \"Property\": \"Peak ESP-NOW Current (A)\"}, \"Name\": \"KartTelemetry.Peak ESP-NOW Current (A)\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Peak ESP-NOW Current'\"}}}}}], \"background\": [{\"properties\": {\"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#1e293b'\"}}}}}}}], \"border\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#38bdf8'\"}}}}}, \"radius\": {\"expr\": {\"Literal\": {\"Value\": \"8D\"}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 520,
+          "y": 20,
+          "z": 3000,
+          "width": 235,
+          "height": 110,
+          "config": "{\"name\": \"kpi_pwr\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 520, \"y\": 20, \"z\": 3000, \"width\": 235, \"height\": 110, \"tabOrder\": 3000}}], \"singleVisual\": {\"visualType\": \"card\", \"projections\": {\"Values\": [{\"queryRef\": \"KartTelemetry.Peak Traction Power (W)\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"k\", \"Entity\": \"KartTelemetry\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"k\"}}, \"Property\": \"Peak Traction Power (W)\"}, \"Name\": \"KartTelemetry.Peak Traction Power (W)\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Peak Traction Power'\"}}}}}], \"background\": [{\"properties\": {\"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#1e293b'\"}}}}}}}], \"border\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#38bdf8'\"}}}}}, \"radius\": {\"expr\": {\"Literal\": {\"Value\": \"8D\"}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 770,
+          "y": 20,
+          "z": 4000,
+          "width": 235,
+          "height": 110,
+          "config": "{\"name\": \"kpi_wh\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 770, \"y\": 20, \"z\": 4000, \"width\": 235, \"height\": 110, \"tabOrder\": 4000}}], \"singleVisual\": {\"visualType\": \"card\", \"projections\": {\"Values\": [{\"queryRef\": \"KartTelemetry.Total Energy Used (Wh)\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"k\", \"Entity\": \"KartTelemetry\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"k\"}}, \"Property\": \"Total Energy Used (Wh)\"}, \"Name\": \"KartTelemetry.Total Energy Used (Wh)\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Total Energy Used'\"}}}}}], \"background\": [{\"properties\": {\"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#1e293b'\"}}}}}}}], \"border\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#38bdf8'\"}}}}}, \"radius\": {\"expr\": {\"Literal\": {\"Value\": \"8D\"}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 1020,
+          "y": 20,
+          "z": 5000,
+          "width": 240,
+          "height": 110,
+          "config": "{\"name\": \"kpi_dur\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 1020, \"y\": 20, \"z\": 5000, \"width\": 240, \"height\": 110, \"tabOrder\": 5000}}], \"singleVisual\": {\"visualType\": \"card\", \"projections\": {\"Values\": [{\"queryRef\": \"KartTelemetry.Session Duration (min)\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"k\", \"Entity\": \"KartTelemetry\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"k\"}}, \"Property\": \"Session Duration (min)\"}, \"Name\": \"KartTelemetry.Session Duration (min)\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Session Duration'\"}}}}}], \"background\": [{\"properties\": {\"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#1e293b'\"}}}}}}}], \"border\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#38bdf8'\"}}}}}, \"radius\": {\"expr\": {\"Literal\": {\"Value\": \"8D\"}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 20,
+          "y": 148,
+          "z": 6000,
+          "width": 610,
+          "height": 270,
+          "config": "{\"name\": \"ch_vbus\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 20, \"y\": 148, \"z\": 6000, \"width\": 610, \"height\": 270, \"tabOrder\": 6000}}], \"singleVisual\": {\"visualType\": \"lineChart\", \"projections\": {\"Category\": [{\"queryRef\": \"KartTelemetry.elapsed_sec\"}], \"Y\": [{\"queryRef\": \"Avg(KartTelemetry.ina_bus_v)\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"k\", \"Entity\": \"KartTelemetry\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"k\"}}, \"Property\": \"elapsed_sec\"}, \"Name\": \"KartTelemetry.elapsed_sec\"}, {\"Aggregation\": {\"Expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"k\"}}, \"Property\": \"ina_bus_v\"}}, \"Function\": 1}, \"Name\": \"Avg(KartTelemetry.ina_bus_v)\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'48V DC Traction Bus Voltage (INA228) over Time'\"}}}}}], \"background\": [{\"properties\": {\"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#0f172a'\"}}}}}}}], \"border\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#334155'\"}}}}}, \"radius\": {\"expr\": {\"Literal\": {\"Value\": \"8D\"}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 650,
+          "y": 148,
+          "z": 7000,
+          "width": 610,
+          "height": 270,
+          "config": "{\"name\": \"ch_curr\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 650, \"y\": 148, \"z\": 7000, \"width\": 610, \"height\": 270, \"tabOrder\": 7000}}], \"singleVisual\": {\"visualType\": \"lineChart\", \"projections\": {\"Category\": [{\"queryRef\": \"KartTelemetry.elapsed_sec\"}], \"Y\": [{\"queryRef\": \"Avg(KartTelemetry.abs_current_a)\"}, {\"queryRef\": \"Avg(KartTelemetry.traction_power_w)\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"k\", \"Entity\": \"KartTelemetry\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"k\"}}, \"Property\": \"elapsed_sec\"}, \"Name\": \"KartTelemetry.elapsed_sec\"}, {\"Aggregation\": {\"Expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"k\"}}, \"Property\": \"abs_current_a\"}}, \"Function\": 1}, \"Name\": \"Avg(KartTelemetry.abs_current_a)\"}, {\"Aggregation\": {\"Expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"k\"}}, \"Property\": \"traction_power_w\"}}, \"Function\": 1}, \"Name\": \"Avg(KartTelemetry.traction_power_w)\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Remote ESP-NOW Current (ACS758) & Power (W)'\"}}}}}], \"background\": [{\"properties\": {\"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#0f172a'\"}}}}}}}], \"border\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#334155'\"}}}}}, \"radius\": {\"expr\": {\"Literal\": {\"Value\": \"8D\"}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 20,
+          "y": 434,
+          "z": 8000,
+          "width": 1240,
+          "height": 266,
+          "config": "{\"name\": \"ch_energy\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 20, \"y\": 434, \"z\": 8000, \"width\": 1240, \"height\": 266, \"tabOrder\": 8000}}], \"singleVisual\": {\"visualType\": \"lineChart\", \"projections\": {\"Category\": [{\"queryRef\": \"KartTelemetry.elapsed_sec\"}], \"Y\": [{\"queryRef\": \"Avg(KartTelemetry.cumulative_energy_wh)\"}, {\"queryRef\": \"Avg(KartTelemetry.vbat_v)\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"k\", \"Entity\": \"KartTelemetry\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"k\"}}, \"Property\": \"elapsed_sec\"}, \"Name\": \"KartTelemetry.elapsed_sec\"}, {\"Aggregation\": {\"Expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"k\"}}, \"Property\": \"cumulative_energy_wh\"}}, \"Function\": 1}, \"Name\": \"Avg(KartTelemetry.cumulative_energy_wh)\"}, {\"Aggregation\": {\"Expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"k\"}}, \"Property\": \"vbat_v\"}}, \"Function\": 1}, \"Name\": \"Avg(KartTelemetry.vbat_v)\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Cumulative Traction Energy (Wh) & 18650 VBAT (V)'\"}}}}}], \"background\": [{\"properties\": {\"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#0f172a'\"}}}}}}}], \"border\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#334155'\"}}}}}, \"radius\": {\"expr\": {\"Literal\": {\"Value\": \"8D\"}}}}}]}}}",
+          "filters": "[]"
+        }
+      ]
+    },
+    {
+      "displayName": "Speed, Theta-Dot & GPS Track",
+      "displayOption": 1,
+      "height": 720,
+      "width": 1280,
+      "name": "SpeedGpsPage",
+      "ordinal": 1,
+      "visualContainers": [
+        {
+          "x": 20,
+          "y": 20,
+          "z": 1000,
+          "width": 300,
+          "height": 110,
+          "config": "{\"name\": \"kpi_wspd\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 20, \"y\": 20, \"z\": 1000, \"width\": 300, \"height\": 110, \"tabOrder\": 1000}}], \"singleVisual\": {\"visualType\": \"card\", \"projections\": {\"Values\": [{\"queryRef\": \"KartTelemetry.Max Wheel Speed (km/h)\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"k\", \"Entity\": \"KartTelemetry\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"k\"}}, \"Property\": \"Max Wheel Speed (km/h)\"}, \"Name\": \"KartTelemetry.Max Wheel Speed (km/h)\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Max Wheel Speed (ESP-NOW)'\"}}}}}], \"background\": [{\"properties\": {\"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#1e293b'\"}}}}}}}], \"border\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#38bdf8'\"}}}}}, \"radius\": {\"expr\": {\"Literal\": {\"Value\": \"8D\"}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 335,
+          "y": 20,
+          "z": 2000,
+          "width": 300,
+          "height": 110,
+          "config": "{\"name\": \"kpi_gspd\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 335, \"y\": 20, \"z\": 2000, \"width\": 300, \"height\": 110, \"tabOrder\": 2000}}], \"singleVisual\": {\"visualType\": \"card\", \"projections\": {\"Values\": [{\"queryRef\": \"KartTelemetry.Max GNSS Speed (km/h)\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"k\", \"Entity\": \"KartTelemetry\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"k\"}}, \"Property\": \"Max GNSS Speed (km/h)\"}, \"Name\": \"KartTelemetry.Max GNSS Speed (km/h)\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Max GNSS Speed'\"}}}}}], \"background\": [{\"properties\": {\"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#1e293b'\"}}}}}}}], \"border\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#38bdf8'\"}}}}}, \"radius\": {\"expr\": {\"Literal\": {\"Value\": \"8D\"}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 650,
+          "y": 20,
+          "z": 3000,
+          "width": 300,
+          "height": 110,
+          "config": "{\"name\": \"kpi_omega\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 650, \"y\": 20, \"z\": 3000, \"width\": 300, \"height\": 110, \"tabOrder\": 3000}}], \"singleVisual\": {\"visualType\": \"card\", \"projections\": {\"Values\": [{\"queryRef\": \"KartTelemetry.Max Angular Vel ThetaDot (rad/s)\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"k\", \"Entity\": \"KartTelemetry\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"k\"}}, \"Property\": \"Max Angular Vel ThetaDot (rad/s)\"}, \"Name\": \"KartTelemetry.Max Angular Vel ThetaDot (rad/s)\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Max Angular Vel (Theta-Dot)'\"}}}}}], \"background\": [{\"properties\": {\"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#1e293b'\"}}}}}}}], \"border\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#38bdf8'\"}}}}}, \"radius\": {\"expr\": {\"Literal\": {\"Value\": \"8D\"}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 965,
+          "y": 20,
+          "z": 4000,
+          "width": 295,
+          "height": 110,
+          "config": "{\"name\": \"kpi_gps\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 965, \"y\": 20, \"z\": 4000, \"width\": 295, \"height\": 110, \"tabOrder\": 4000}}], \"singleVisual\": {\"visualType\": \"card\", \"projections\": {\"Values\": [{\"queryRef\": \"KartTelemetry.Valid GPS Fix (%)\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"k\", \"Entity\": \"KartTelemetry\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"k\"}}, \"Property\": \"Valid GPS Fix (%)\"}, \"Name\": \"KartTelemetry.Valid GPS Fix (%)\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Valid 3D GPS Fix %'\"}}}}}], \"background\": [{\"properties\": {\"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#1e293b'\"}}}}}}}], \"border\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#38bdf8'\"}}}}}, \"radius\": {\"expr\": {\"Literal\": {\"Value\": \"8D\"}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 20,
+          "y": 148,
+          "z": 5000,
+          "width": 610,
+          "height": 268,
+          "config": "{\"name\": \"ch_spd\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 20, \"y\": 148, \"z\": 5000, \"width\": 610, \"height\": 268, \"tabOrder\": 5000}}], \"singleVisual\": {\"visualType\": \"lineChart\", \"projections\": {\"Category\": [{\"queryRef\": \"KartTelemetry.elapsed_sec\"}], \"Y\": [{\"queryRef\": \"Avg(KartTelemetry.espnow_vel_kmh)\"}, {\"queryRef\": \"Avg(KartTelemetry.speed_kmh)\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"k\", \"Entity\": \"KartTelemetry\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"k\"}}, \"Property\": \"elapsed_sec\"}, \"Name\": \"KartTelemetry.elapsed_sec\"}, {\"Aggregation\": {\"Expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"k\"}}, \"Property\": \"espnow_vel_kmh\"}}, \"Function\": 1}, \"Name\": \"Avg(KartTelemetry.espnow_vel_kmh)\"}, {\"Aggregation\": {\"Expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"k\"}}, \"Property\": \"speed_kmh\"}}, \"Function\": 1}, \"Name\": \"Avg(KartTelemetry.speed_kmh)\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Wheel Speed (Node 2) vs GNSS Speed (km/h)'\"}}}}}], \"background\": [{\"properties\": {\"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#0f172a'\"}}}}}}}], \"border\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#334155'\"}}}}}, \"radius\": {\"expr\": {\"Literal\": {\"Value\": \"8D\"}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 20,
+          "y": 432,
+          "z": 6000,
+          "width": 610,
+          "height": 268,
+          "config": "{\"name\": \"ch_omega\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 20, \"y\": 432, \"z\": 6000, \"width\": 610, \"height\": 268, \"tabOrder\": 6000}}], \"singleVisual\": {\"visualType\": \"lineChart\", \"projections\": {\"Category\": [{\"queryRef\": \"KartTelemetry.elapsed_sec\"}], \"Y\": [{\"queryRef\": \"Avg(KartTelemetry.espnow_omega_rads)\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"k\", \"Entity\": \"KartTelemetry\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"k\"}}, \"Property\": \"elapsed_sec\"}, \"Name\": \"KartTelemetry.elapsed_sec\"}, {\"Aggregation\": {\"Expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"k\"}}, \"Property\": \"espnow_omega_rads\"}}, \"Function\": 1}, \"Name\": \"Avg(KartTelemetry.espnow_omega_rads)\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Wheel Angular Velocity Theta-Dot (rad/s)'\"}}}}}], \"background\": [{\"properties\": {\"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#0f172a'\"}}}}}}}], \"border\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#334155'\"}}}}}, \"radius\": {\"expr\": {\"Literal\": {\"Value\": \"8D\"}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 650,
+          "y": 148,
+          "z": 7000,
+          "width": 610,
+          "height": 552,
+          "config": "{\"name\": \"map_track\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 650, \"y\": 148, \"z\": 7000, \"width\": 610, \"height\": 552, \"tabOrder\": 7000}}], \"singleVisual\": {\"visualType\": \"map\", \"projections\": {\"Y\": [{\"queryRef\": \"KartTelemetry.lat\"}], \"X\": [{\"queryRef\": \"KartTelemetry.lon\"}], \"Size\": [{\"queryRef\": \"Avg(KartTelemetry.espnow_vel_kmh)\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"k\", \"Entity\": \"KartTelemetry\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"k\"}}, \"Property\": \"lat\"}, \"Name\": \"KartTelemetry.lat\"}, {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"k\"}}, \"Property\": \"lon\"}, \"Name\": \"KartTelemetry.lon\"}, {\"Aggregation\": {\"Expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"k\"}}, \"Property\": \"espnow_vel_kmh\"}}, \"Function\": 1}, \"Name\": \"Avg(KartTelemetry.espnow_vel_kmh)\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Electric Delta-Kart GNSS Track (UTP)'\"}}}}}], \"background\": [{\"properties\": {\"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#0f172a'\"}}}}}}}]}}}",
+          "filters": "[]"
+        }
+      ]
+    },
+    {
+      "displayName": "Thermal & IMU Dynamics",
+      "displayOption": 1,
+      "height": 720,
+      "width": 1280,
+      "name": "ThermalImuPage",
+      "ordinal": 2,
+      "visualContainers": [
+        {
+          "x": 20,
+          "y": 20,
+          "z": 1000,
+          "width": 300,
+          "height": 110,
+          "config": "{\"name\": \"kpi_ctrl_t\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 20, \"y\": 20, \"z\": 1000, \"width\": 300, \"height\": 110, \"tabOrder\": 1000}}], \"singleVisual\": {\"visualType\": \"card\", \"projections\": {\"Values\": [{\"queryRef\": \"KartTelemetry.Peak Controller Temp (C)\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"k\", \"Entity\": \"KartTelemetry\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"k\"}}, \"Property\": \"Peak Controller Temp (C)\"}, \"Name\": \"KartTelemetry.Peak Controller Temp (C)\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Peak Controller Temp (DS18B20)'\"}}}}}], \"background\": [{\"properties\": {\"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#1e293b'\"}}}}}}}], \"border\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#38bdf8'\"}}}}}, \"radius\": {\"expr\": {\"Literal\": {\"Value\": \"8D\"}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 335,
+          "y": 20,
+          "z": 2000,
+          "width": 300,
+          "height": 110,
+          "config": "{\"name\": \"kpi_sht_t\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 335, \"y\": 20, \"z\": 2000, \"width\": 300, \"height\": 110, \"tabOrder\": 2000}}], \"singleVisual\": {\"visualType\": \"card\", \"projections\": {\"Values\": [{\"queryRef\": \"KartTelemetry.Avg Ambient Temp Cal (C)\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"k\", \"Entity\": \"KartTelemetry\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"k\"}}, \"Property\": \"Avg Ambient Temp Cal (C)\"}, \"Name\": \"KartTelemetry.Avg Ambient Temp Cal (C)\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Avg Ambient Temp (SHT31 -1.5C)'\"}}}}}], \"background\": [{\"properties\": {\"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#1e293b'\"}}}}}}}], \"border\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#38bdf8'\"}}}}}, \"radius\": {\"expr\": {\"Literal\": {\"Value\": \"8D\"}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 650,
+          "y": 20,
+          "z": 3000,
+          "width": 300,
+          "height": 110,
+          "config": "{\"name\": \"kpi_rh\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 650, \"y\": 20, \"z\": 3000, \"width\": 300, \"height\": 110, \"tabOrder\": 3000}}], \"singleVisual\": {\"visualType\": \"card\", \"projections\": {\"Values\": [{\"queryRef\": \"KartTelemetry.Avg Humidity (%RH)\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"k\", \"Entity\": \"KartTelemetry\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"k\"}}, \"Property\": \"Avg Humidity (%RH)\"}, \"Name\": \"KartTelemetry.Avg Humidity (%RH)\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Avg Relative Humidity'\"}}}}}], \"background\": [{\"properties\": {\"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#1e293b'\"}}}}}}}], \"border\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#38bdf8'\"}}}}}, \"radius\": {\"expr\": {\"Literal\": {\"Value\": \"8D\"}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 965,
+          "y": 20,
+          "z": 4000,
+          "width": 295,
+          "height": 110,
+          "config": "{\"name\": \"kpi_g\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 965, \"y\": 20, \"z\": 4000, \"width\": 295, \"height\": 110, \"tabOrder\": 4000}}], \"singleVisual\": {\"visualType\": \"card\", \"projections\": {\"Values\": [{\"queryRef\": \"KartTelemetry.Peak G-Force (G)\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"k\", \"Entity\": \"KartTelemetry\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"k\"}}, \"Property\": \"Peak G-Force (G)\"}, \"Name\": \"KartTelemetry.Peak G-Force (G)\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Peak G-Force (BMI160)'\"}}}}}], \"background\": [{\"properties\": {\"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#1e293b'\"}}}}}}}], \"border\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#38bdf8'\"}}}}}, \"radius\": {\"expr\": {\"Literal\": {\"Value\": \"8D\"}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 20,
+          "y": 148,
+          "z": 5000,
+          "width": 1240,
+          "height": 268,
+          "config": "{\"name\": \"ch_therm\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 20, \"y\": 148, \"z\": 5000, \"width\": 1240, \"height\": 268, \"tabOrder\": 5000}}], \"singleVisual\": {\"visualType\": \"lineChart\", \"projections\": {\"Category\": [{\"queryRef\": \"KartTelemetry.elapsed_sec\"}], \"Y\": [{\"queryRef\": \"Avg(KartTelemetry.ds18_ctrl_c)\"}, {\"queryRef\": \"Avg(KartTelemetry.sht_temp_cal_c)\"}, {\"queryRef\": \"Avg(KartTelemetry.rtc_temp_c)\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"k\", \"Entity\": \"KartTelemetry\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"k\"}}, \"Property\": \"elapsed_sec\"}, \"Name\": \"KartTelemetry.elapsed_sec\"}, {\"Aggregation\": {\"Expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"k\"}}, \"Property\": \"ds18_ctrl_c\"}}, \"Function\": 1}, \"Name\": \"Avg(KartTelemetry.ds18_ctrl_c)\"}, {\"Aggregation\": {\"Expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"k\"}}, \"Property\": \"sht_temp_cal_c\"}}, \"Function\": 1}, \"Name\": \"Avg(KartTelemetry.sht_temp_cal_c)\"}, {\"Aggregation\": {\"Expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"k\"}}, \"Property\": \"rtc_temp_c\"}}, \"Function\": 1}, \"Name\": \"Avg(KartTelemetry.rtc_temp_c)\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Thermal Profile: Controller DS18B20 vs SHT31 Calibrated & RTC (C)'\"}}}}}], \"background\": [{\"properties\": {\"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#0f172a'\"}}}}}}}], \"border\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#334155'\"}}}}}, \"radius\": {\"expr\": {\"Literal\": {\"Value\": \"8D\"}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 20,
+          "y": 432,
+          "z": 6000,
+          "width": 1240,
+          "height": 268,
+          "config": "{\"name\": \"ch_imu\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 20, \"y\": 432, \"z\": 6000, \"width\": 1240, \"height\": 268, \"tabOrder\": 6000}}], \"singleVisual\": {\"visualType\": \"lineChart\", \"projections\": {\"Category\": [{\"queryRef\": \"KartTelemetry.elapsed_sec\"}], \"Y\": [{\"queryRef\": \"Avg(KartTelemetry.roll)\"}, {\"queryRef\": \"Avg(KartTelemetry.pitch)\"}, {\"queryRef\": \"Avg(KartTelemetry.peak_g)\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"k\", \"Entity\": \"KartTelemetry\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"k\"}}, \"Property\": \"elapsed_sec\"}, \"Name\": \"KartTelemetry.elapsed_sec\"}, {\"Aggregation\": {\"Expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"k\"}}, \"Property\": \"roll\"}}, \"Function\": 1}, \"Name\": \"Avg(KartTelemetry.roll)\"}, {\"Aggregation\": {\"Expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"k\"}}, \"Property\": \"pitch\"}}, \"Function\": 1}, \"Name\": \"Avg(KartTelemetry.pitch)\"}, {\"Aggregation\": {\"Expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"k\"}}, \"Property\": \"peak_g\"}}, \"Function\": 1}, \"Name\": \"Avg(KartTelemetry.peak_g)\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'IMU Dynamics: Roll / Pitch (deg) & Vibration RMS'\"}}}}}], \"background\": [{\"properties\": {\"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#0f172a'\"}}}}}}}], \"border\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#334155'\"}}}}}, \"radius\": {\"expr\": {\"Literal\": {\"Value\": \"8D\"}}}}}]}}}",
+          "filters": "[]"
+        }
+      ]
+    }
+  ]
+}
